@@ -5,6 +5,8 @@ import DiscussionsPage from './pages/DiscussionsPage'
 import DiscussionDetailPage from './pages/DiscussionDetailPage'
 import DocumentsPage from './pages/DocumentsPage'
 import MeetingRoomPage from './pages/MeetingRoomPage'
+import MeetingRoomRestylePage from './pages/MeetingRoomRestylePage'
+import MeetingRoomDemoPage from './pages/MeetingRoomDemoPage'
 import MeetingsIndexPage from './pages/MeetingsIndexPage'
 import MyMeetingsPage from './pages/MyMeetingsPage'
 import NewMeetingPage from './pages/NewMeetingPage'
@@ -44,6 +46,8 @@ function App() {
         <Route path="/meetings/all" element={<MeetingsIndexPage />} />
         <Route path="/meetings/attendance" element={<AttendanceHistoryPage />} />
         <Route path="/meetings/:id" element={<MeetingRoomPage />} />
+        <Route path="/meetings/:id/restyle" element={<MeetingRoomRestylePage />} />
+        <Route path="/demo-meeting/:id" element={<MeetingRoomDemoPage />} />
         <Route path="/discussions" element={<DiscussionsPage />} />
         <Route path="/discussions/:id" element={<DiscussionDetailPage />} />
         <Route path="/documents" element={<DocumentsPage />} />

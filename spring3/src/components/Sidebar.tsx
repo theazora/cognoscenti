@@ -69,7 +69,7 @@ type NavItem = {
 }
 
 const circleLinks: NavItem[] = [
-  { to: '/meetings', label: 'Meetings', icon: '/slides0.svg' },
+  { to: '/meetings', label: 'Meetings', icon: '/calendar-meetings.svg' },
   { to: '/tasks', label: 'To-do Tasks', icon: '/square-check0.svg' },
   { to: '/discussions', label: 'Discussions', icon: '/msg0.svg' },
 ]
