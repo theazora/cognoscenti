@@ -281,7 +281,7 @@ html[data-theme='additional-dark'] .footer-mark {
 }
 
 .recent-updates .card-heading img {
-  filter: brightness(0);
+  filter: none;
 }
 
 .nav-item img.icon-on-dark {
@@ -665,6 +665,11 @@ html[data-theme='additional-dark'] .footer-mark {
   display: none;
 }
 
+/* Mobile artwork is hidden in the desktop sidebar. */
+.ask-weaver-mobile {
+  display: none;
+}
+
 .ask-weaver:hover {
   filter: brightness(0.97);
 }
@@ -920,25 +925,21 @@ html[data-theme='additional-dark'] .footer-mark {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Mobile navigation toggle.
-   Controls the hamburger button used to
-   open and close the sidebar navigation. */
+/* Mobile navigation toggle with an accessible touch target. */
 .menu-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  margin: 0;
   padding: 0;
-  color: #fff;
-  background: transparent;
+  font-size: 30px;
   border: 0;
   border-radius: 8px;
-  font-size: 22px;
-  line-height: 1;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
 .nav-backdrop {
@@ -1064,9 +1065,6 @@ html[data-theme='additional-dark'] .footer-mark {
 .title-row h1,
 .next-meeting h2 {
   letter-spacing: -1.1px;
-}
-
-.title-row h1 {
   font-size: clamp(28px, 4vw, 32px);
 }
 
@@ -2256,9 +2254,10 @@ a.header-search-toggle {
     display: none;
   }
 
+  /* Compact header spacing for mobile screens. */
   .site-header {
-    gap: 8px;
-    padding: 0 8px 0 4px;
+    gap: 4px;
+    padding: 0 8px;
   }
 
   /* Display the shared Create menu in the mobile header. */
@@ -2303,19 +2302,144 @@ a.header-search-toggle {
     display: contents;
   }
 
-  .next-meeting { order: 1; }
-  .at-a-glance { order: 2; }
-  .recent-updates { order: 3; }
-  .people-card { order: 4; }
-  .my-actions { order: 5; }
-  .hierarchy { order: 6; }
-
-  .membership-access {
-    width: 100%;
+  /* Mobile next meeting card */
+  .next-meeting {
+    background: var(--accent-bg);
+    color: var(--text-h);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 12px;
+    padding: 14px 12px;
+    gap: 12px;
   }
 
-  .meeting-actions .button-light {
+  .next-meeting .eyebrow {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  /* Restore icon contrast against the lighter meeting card. */
+  .next-meeting .eyebrow img {
+    filter: brightness(0);
+    opacity: 0.65;
+  }
+
+  .next-meeting .meeting-summary {
+    gap: 12px;
+  }
+
+  .next-meeting .date-tile {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border: 1px solid var(--accent-2);
+    border-radius: 8px;
+  }
+
+  .next-meeting h2 {
+    color: var(--text-h);
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-bottom: 2px;
+  }
+
+  .next-meeting p {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Display the meeting link in a single container. */
+  .next-meeting .zoom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .next-meeting .zoom-chip {
+    background: transparent;
+    color: var(--text);
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .next-meeting .copy-link {
+    color: var(--text-h);
+    font-size: 12px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Mobile meeting actions: primary action above secondary actions. */
+  .next-meeting .meeting-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .next-meeting .meeting-actions a {
     width: 100%;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Primary meeting action spans both columns. */
+  .next-meeting .meeting-agenda {
+    grid-column: 1 / -1;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid transparent;
+  }
+
+  /* Secondary meeting actions share the second row. */
+  .next-meeting .meeting-zoom,
+  .next-meeting .meeting-open {
+    background: var(--surface);
+    color: var(--text-h);
+    border: 1px solid var(--accent-2);
+  }
+
+  /* Arrange workspace cards to match the mobile wireframe. */
+  .next-meeting { order: 1; }
+  .workspace-tasks { order: 2; }
+  .people-card { order: 3; }
+  .recent-updates { order: 4; }
+  .hierarchy { order: 5; }
+
+  .at-a-glance,
+  .my-actions {
+    display: none;
+  }
+
+  /* Compact workspace actions on mobile. */
+  .membership-access {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .membership-access .chip {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--accent-2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-h);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .membership-access .chip:hover {
+    background: var(--accent-bg);
   }
 
   .footer-columns {
@@ -2330,9 +2454,24 @@ a.header-search-toggle {
     width: 100%;
   }
 
-  .title-row h1,
-  .next-meeting h2 {
-    font-size: clamp(22px, 7vw, 28px);
+  /* Compact headings for mobile workspace layouts. */
+  .title-row h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+  }
+
+  /* Compact workspace status indicator. */
+  .title-row .status-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    gap: 4px;
+    border-radius: 999px;
+  }
+
+  .title-row .status-dot {
+    width: 6px;
+    height: 6px;
   }
 
   .document-list .tag,
@@ -2408,6 +2547,7 @@ a.header-search-toggle {
   .sidebar-collapsed .signed-out-copy,
   .sidebar-collapsed .sidebar-user,
   .sidebar-collapsed .section-label,
+  .sidebar-collapsed .sidebar-workspace-heading,
   .sidebar-collapsed .nav-item span,
   .sidebar-collapsed .nav-count,
   .sidebar-collapsed .workspace-name,
@@ -2501,10 +2641,6 @@ a.header-search-toggle {
   .people-card { order: 4; }
   .my-actions { order: 5; }
   .hierarchy { order: 6; }
-
-  .account-name {
-    display: none;
-  }
 
   .header-search {
     max-width: 240px;
@@ -5788,6 +5924,11 @@ a.person-avatar.overflow {
   display: none;
 }
 
+/* Preserve the existing desktop member avatar colors. */
+.member-stack .person-avatar {
+  background: var(--avatar-tone, #5a5a5a);
+}
+
 @media (max-width: 767px) {
   /* Compact Create trigger and account avater */
   .mobile-header-create .create-button {
@@ -5801,7 +5942,7 @@ a.person-avatar.overflow {
     border: 0;
     border-radius: 8px;
     background: #fff;
-    color: #17283b;
+    color: var(--tint-text);
     font-size: 0;
   }
 
@@ -5848,7 +5989,7 @@ a.person-avatar.overflow {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #dbe8f4;
+    background: var(--tint-blue-100);
     font-size: 12px;
     font-weight: 600;
   }
@@ -5954,15 +6095,6 @@ a.person-avatar.overflow {
     border-top: 1px solid rgb(255 255 255 / 70%);
   }
 
-  /* Mobile header logo and navigation toggle. */
-  .menu-toggle {
-    display: flex;
-    font-size: 30px;
-    width: 50px;
-    height: 50px;
-    padding-bottom: 0.45rem;
-  }
-
   /* Mobile header branding */
   .site-header .brand {
     gap: 6px;
@@ -6017,6 +6149,54 @@ a.person-avatar.overflow {
     background: var(--chrome);
   }
 
+  /* Mobile workspace switcher styling */
+  .sidebar .workspace-switcher {
+    align-items: center;
+    min-height: 50px;
+    gap: 10px;
+    padding: 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent-bg);
+  }
+
+  /* Keep workspace details compact and readable. */
+  .sidebar .workspace-name {
+    gap: 0;
+  }
+
+  .sidebar .workspace-name strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .sidebar .workspace-name span {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Hide the member icon while retaining the member count. */
+  .sidebar .workspace-switcher .workspace-name img {
+    display: none;
+  }
+
+  /* Point right when closed and down when expanded. */
+  .sidebar .workspace-switcher .switcher-chevron {
+    margin-top: 0;
+    transform: rotate(-90deg);
+  }
+
+  .sidebar .workspace-switcher-block.is-open .switcher-chevron {
+    transform: rotate(0deg);
+  }
+
+  /* Maintain a continuous background when expanded. */
+  .sidebar .workspace-children {
+    border: 0;
+    margin-top: 0;
+    background: var(--accent-bg);
+  }
+
   /* Mobile sidebar spacing and hierarchy */
   .sidebar .primary-navigation {
     gap: 10px;
@@ -6060,13 +6240,420 @@ a.person-avatar.overflow {
     margin-bottom: 8px;
   }
 
+  /* Full-width, theme-aware Ask Weaver button on mobile. */
   .sidebar .ask-weaver {
-    width: 100%;
+  width: 100%;
+  height: 44px;
+  margin: auto 0 4px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+  /* Replace the fixed-size desktop artwork on mobile. */
+  .sidebar .ask-weaver .ask-weaver-label,
+  .sidebar .ask-weaver .ask-weaver-mark {
+    display: none;
   }
+
+  .sidebar .ask-weaver-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Match the mobile workspace background in the Indigo theme. */
+  html[data-theme='weaver-indigo'] .main-content {
+    background: #fff;
+}
 }
 
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .mobile-header-create .create-menu .menu-panel {
     animation: none;
+  }
+}
+
+/* Fit the SVG wordmark beside the mobile header controls. */
+@media (max-width: 767px) {
+  .site-header .brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .site-header img.brand-name {
+    display: block;
+    width: clamp(76px, 26vw, 112px);
+    min-width: 0;
+    height: auto;
+  }
+}
+
+/* Workspace task summary is exclusive to the mobile layout. */
+.workspace-tasks {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .home-grid .workspace-tasks {
+    display: block;
+  }
+
+  .workspace-task-list {
+    list-style: none;
+    margin: 16px 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .workspace-task-row {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .workspace-task-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .workspace-task-details strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .workspace-task-details span {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  .workspace-add-task {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Consistent heading icons across mobile workspace cards. */
+  .workspace-tasks .card-heading h2 > img,
+  .people-card .card-heading h2 > img,
+  .recent-updates .card-heading h2 > img,
+  .hierarchy .card-heading h2 > img {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 8px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    flex-shrink: 0;
+    filter: none;
+  }
+
+  /* Match the mobile wireframe card surfaces. */
+  .workspace-tasks,
+  .people-card,
+  .recent-updates,
+  .hierarchy {
+    background: var(--surface);
+    border: 1px solid var(--accent-2);
+    border-radius: 12px;
+  }
+
+  /* Current member identity and workspace role. */
+  .people-card .people-you {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .people-card .people-you-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .people-card .people-you-text strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .people-card .people-role-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .people-card .people-role-badge {
+    display: inline-flex;
+    background: var(--text);
+    color: var(--surface);
+    border-radius: 20px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .people-card .people-watching {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  /* Highlight the current user and distinguish other members. */
+  .people-card .people-you .person-avatar {
+    background: var(--text);
+    color: var(--surface);
+  }
+
+  .people-card .member-stack .person-avatar {
+    background: var(--accent-soft);
+    color: var(--text);
+    border: 2px solid var(--surface);
+  }
+
+  /* Align member search and invitation controls on mobile. */
+  .people-card .people-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .people-card .member-search,
+  .people-card .invite-member {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    border: 1px solid var(--accent-2);
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+
+  .people-card .member-search input {
+    width: 100%;
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .people-card .invite-member {
+    font-size: 12px;
+    justify-content: center;
+  }
+
+    /* Mobile Recent Updates filters. */
+  .recent-updates .update-tabs {
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .recent-updates .update-tabs button {
+    padding: 0 10px;
+    border: 1px solid var(--accent-2);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-h);
+    font-size: 11px;
+  }
+
+  .recent-updates .update-tabs button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Arrange update titles and metadata across two rows. */
+  .recent-updates .update-row {
+    display: grid;
+    grid-template-columns: 36px auto minmax(0, 1fr) 16px;
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    padding: 10px 0;
+  }
+
+  .recent-updates .icon-tile {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+  }
+
+  .recent-updates .icon-tile img {
+    filter: brightness(0.5);
+  }
+
+  .recent-updates .update-text {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  .recent-updates .update-text strong {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .recent-updates .update-row .tag {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    border-radius: 6px;
+    font-size: 10px;
+    padding: 3px 8px;
+    min-height: 0;
+    line-height: 1.4;
+  }
+
+  .recent-updates .update-row time {
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+    width: auto;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .recent-updates .update-row > img {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+
+  .recent-updates .view-all {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+    /* Apply official UI tints to update categories. */
+  .recent-updates .update-meeting {
+    --update-bg: var(--tint-blue-100);
+  }
+
+  .recent-updates .update-discussion {
+    --update-bg: var(--tint-aqua);
+  }
+
+  .recent-updates .update-slides {
+    --update-bg: var(--tint-mauve);
+  }
+
+  .recent-updates .update-image {
+    --update-bg: var(--tint-success);
+  }
+
+  .recent-updates .update-doc {
+    --update-bg: var(--tint-blue-50);
+  }
+
+  .recent-updates .update-row .icon-tile,
+  .recent-updates .update-row .tag {
+    background: var(--update-bg, var(--tint-blue-50));
+    color: var(--tint-text);
+  }
+
+    /* Simplify the workspace hierarchy for mobile screens. */
+  .hierarchy .hierarchy-tree {
+    gap: 6px;
+  }
+
+  .hierarchy .hierarchy-row {
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  /* Preserve indentation to communicate workspace relationships. */
+  .hierarchy .hierarchy-row.level-1 {
+    padding-left: 28px;
+  }
+
+  .hierarchy .hierarchy-row.level-2 {
+    padding-left: 44px;
+  }
+
+  /* Remove desktop tree connector lines. */
+  .hierarchy .hierarchy-row::before,
+  .hierarchy .hierarchy-row::after {
+    display: none;
+  }
+
+  .hierarchy .hierarchy-row.current {
+    background: var(--accent-bg);
+  }
+
+  .hierarchy .node {
+    width: 11px;
+    height: 11px;
+    margin-top: 0;
+    border: 2px solid var(--text-h);
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .hierarchy .node.filled {
+    background: var(--text-h);
+  }
+
+  .hierarchy .hierarchy-row strong {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .hierarchy .hierarchy-row.current strong {
+    font-weight: 600;
+  }
+
+  .hierarchy .view-all {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Supporting information beneath workspace membership controls. */
+  .workspace-introduction .workspace-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  .workspace-introduction .watch-description {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .workspace-introduction .workspace-details .description {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    margin: 0;
+  }
+
+  /* Keep the mobile hierarchy compact while preserving desktop details. */
+  .hierarchy .hierarchy-detail {
+    display: none;
   }
 }

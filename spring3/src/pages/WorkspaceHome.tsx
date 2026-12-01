@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { HierarchyRow, Person, RecentUpdate, UpdateKind, WorkspaceId } from '../data/workspaces'
 import { documentsPath, useDocumentCount } from '../data/documents'
 import { profilePath } from '../data/profiles'
 import { useWorkspaces, workspaceById } from '../data/workspaces'
+import { loadGoals, type GoalRow } from '../data/writes'
 
 type UpdateTab = 'all' | 'meetings' | 'files' | 'discussions'
 
@@ -31,13 +32,87 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
   const [watching, setWatching] = useState(true)
   const [copied, setCopied] = useState(false)
   const [memberQuery, setMemberQuery] = useState('')
+
+  // Track workspace tasks, loading status, and request errors.
+  const [tasks, setTasks] = useState<GoalRow[]>([])
+  const [tasksLoading, setTasksLoading] = useState(false)
+  const [tasksError, setTasksError] = useState('')
+
   const workspace = workspaceById(workspaceId)
+
+  const isSandbox = import.meta.env.VITE_SANDBOX === '1'
 
   useEffect(() => {
     setUpdateTab('all')
     setMemberQuery('')
     setCopied(false)
   }, [workspaceId])
+
+  // Reload tasks when the user switches workspaces.
+  useEffect(() => {
+    let cancelled = false
+
+    setTasks([])
+    setTasksError('')
+
+    // Sandbox tasks come from the existing workspace fixtures.
+    if (isSandbox || !workspace?.siteKey || !workspace?.pageKey) {
+      setTasksLoading(false)
+      return
+    }
+
+    setTasksLoading(true)
+
+    loadGoals([
+      {
+        siteKey: workspace.siteKey,
+        pageKey: workspace.pageKey,
+        name: workspace.name,
+      },
+    ])
+      .then((rows) => {
+        if (!cancelled) {
+          setTasks(rows.filter((row) => row.state !== 5 && row.state !== 6))
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setTasksError(
+            error instanceof Error ? error.message : 'Could not load tasks.',
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setTasksLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    isSandbox,
+    workspaceId,
+    workspace?.siteKey,
+    workspace?.pageKey,
+    workspace?.name,
+  ])
+
+  // Use fixture data in the sandbox and real task data in Weaver.
+  const displayTasks = isSandbox
+    ? (workspace?.actionItems ?? []).map((item) => ({
+        id: item.id,
+        title: item.title,
+        detail: item.meta,
+      }))
+    : tasks.map((task) => ({
+        id: task.id,
+        title: task.synopsis,
+        detail: task.duedate
+          ? `Due ${new Date(task.duedate).toLocaleDateString()}`
+          : 'No due date',
+      }))
 
   const updates = useMemo(() => {
     const rows = workspace?.updates ?? []
@@ -115,7 +190,6 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
                 Active
               </p>
             </div>
-            <p className="description">{workspace.description}</p>
           </div>
 
           <div className="membership-access">
@@ -133,6 +207,18 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
               Workspace settings
             </Link>
           </div>
+        </div>
+
+        <div className="workspace-details">
+          <p className="watch-description">
+            Watch to get notified about new meetings, discussions
+            and documents in this workspace.
+          </p>
+
+          {workspace.description && (
+            <p className="description">{workspace.description}</p>
+          )}
+
         </div>
       </section>
 
@@ -160,18 +246,72 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
               </button>
             </div>
             <div className="meeting-actions">
-              <Link className="button-light" to={workspace.nextMeeting.to}>
+              <Link
+                className="button-ghost meeting-agenda"
+                to={workspace.nextMeeting.to}
+              >
+                View agenda
+              </Link>
+
+              <Link
+                className="button-light meeting-zoom"
+                to={workspace.nextMeeting.to}
+              >
                 <CameraIcon />
                 Join Zoom
               </Link>
-              <Link className="button-solid" to={workspace.nextMeeting.to}>
+
+              <Link
+                className="button-solid meeting-open"
+                to={workspace.nextMeeting.to}
+              >
                 Open meeting
-              </Link>
-              <Link className="button-ghost" to={workspace.nextMeeting.to}>
-                View agenda
               </Link>
             </div>
           </article>
+
+          {/* Mobile workspace task summary */}
+          <section className="panel workspace-tasks" aria-labelledby="tasks-title">
+            <div className="card-heading">
+              <h2 id="tasks-title">
+                <img src="/check0.svg" alt="" width={16} height={16} />
+                Tasks
+              </h2>
+
+              <Link
+                className="view-all"
+                to={`/action-items?workspace=${workspaceId}`}
+              >
+                View all
+              </Link>
+            </div>
+
+            {tasksLoading ? (
+              <p role="status">Loading tasks...</p>
+            ) : tasksError ? (
+              <p className="form-error">{tasksError}</p>
+            ) : displayTasks.length === 0 ? (
+              <p className="profile-empty">No open tasks.</p>
+            ) : (
+              <ul className="workspace-task-list">
+                {displayTasks.map((task) => (
+                  <li key={task.id} className="workspace-task-row">
+                    <div className="workspace-task-details">
+                      <strong>{task.title}</strong>
+                      <span>{task.detail}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Link
+              className="workspace-add-task"
+              to={`/action-items?workspace=${workspaceId}`}
+            >
+              + Add task
+            </Link>
+          </section>
 
           <section className="panel recent-updates" aria-labelledby="updates-title">
             <div className="card-heading">
@@ -191,7 +331,7 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
                 Meetings
               </UpdateTabButton>
               <UpdateTabButton tab="files" current={updateTab} onSelect={setUpdateTab}>
-                Files
+                Documents
               </UpdateTabButton>
               <UpdateTabButton tab="discussions" current={updateTab} onSelect={setUpdateTab}>
                 Discussions
@@ -311,21 +451,33 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
                 >
                   {you.initials}
                 </Link>
+
                 <div className="people-you-text">
                   <strong>
-                    <Link to={profilePath(you.name, workspaceId)}>You</Link>
+                    <Link to={profilePath(you.name, workspaceId)}>
+                      You · {you.name}
+                    </Link>
                   </strong>
-                  <span>
-                    {you.role === 'steward' ? 'Steward' : 'Member'}
+
+                  <div className="people-role-row">
+                    <span className="people-role-badge">
+                      {you.role === 'steward' ? 'Steward' : 'Member'}
+                    </span>
+
                     {watching ? (
-                      <>
+                      <span className="people-watching">
                         <span className="watching-dot" aria-hidden="true" />
                         Watching
-                      </>
+                      </span>
                     ) : null}
-                  </span>
+                  </div>
                 </div>
-                <Link className="people-settings" to="/settings" aria-label="Account settings">
+
+                <Link
+                  className="people-settings"
+                  to="/settings"
+                  aria-label="Account settings"
+                >
                   <SlidersIcon />
                 </Link>
               </div>
@@ -360,27 +512,29 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
               ) : null}
             </div>
 
-            <form
-              className="member-search"
-              onSubmit={(event: FormEvent<HTMLFormElement>) => event.preventDefault()}
-            >
-              <img src="/search1.png" alt="" width={14} height={14} />
-              <label className="visually-hidden" htmlFor="find-member">
-                Find a member
-              </label>
-              <input
-                id="find-member"
-                type="search"
-                value={memberQuery}
-                onChange={(event) => setMemberQuery(event.target.value)}
-                placeholder="Find a member..."
-              />
-            </form>
+            <div className="people-actions">
+              <form
+                className="member-search"
+                onSubmit={(event: FormEvent<HTMLFormElement>) => event.preventDefault()}
+              >
+                <img src="/search1.png" alt="" width={14} height={14} />
+                <label className="visually-hidden" htmlFor="find-member">
+                  Find a member
+                </label>
+                <input
+                  id="find-member"
+                  type="search"
+                  value={memberQuery}
+                  onChange={(event) => setMemberQuery(event.target.value)}
+                  placeholder="Find a member..."
+                />
+              </form>
 
-            <Link className="invite-member" to={`/profile?workspace=${workspaceId}`}>
-              <img src="/user-plus0.svg" alt="" width={15} height={15} />
-              Invite member
-            </Link>
+              <Link className="invite-member" to={`/profile?workspace=${workspaceId}`}>
+                <img src="/user-plus0.svg" alt="" width={15} height={15} />
+                Invite member
+              </Link>
+            </div>
           </section>
 
           <section className="panel hierarchy" aria-labelledby="hierarchy-title">
@@ -430,7 +584,7 @@ function HierarchyItem({
       <span className={`node${current ? ' filled' : ''}`} aria-hidden="true" />
       <span>
         <strong>{item.name}</strong>
-        <span>{item.detail}</span>
+        <span className="hierarchy-detail">{item.detail}</span>
       </span>
     </>
   )
@@ -471,9 +625,27 @@ function UpdateTabButton({
   )
 }
 
+/* Format ISO dates while preserving existing relative date labels. */
+function formatUpdateDate(date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return date
+  }
+
+  const parsedDate = new Date(`${date}T00:00:00`)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return date
+  }
+
+  return parsedDate.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 function UpdateRow({ row }: { row: RecentUpdate }) {
   return (
-    <Link className="update-row" to={row.to}>
+    <Link className={`update-row update-${row.kind}`} to={row.to}>
       <span className="icon-tile">
         <img src={row.icon} alt="" width={18} height={18} />
       </span>
@@ -482,7 +654,7 @@ function UpdateRow({ row }: { row: RecentUpdate }) {
         <span>{row.detail}</span>
       </span>
       <span className="tag">{UPDATE_LABEL[row.kind]}</span>
-      <time>{row.date}</time>
+      <time>{formatUpdateDate(row.date)}</time>
       <img src="/chev0.svg" alt="" width={16} height={16} />
     </Link>
   )
@@ -503,7 +675,9 @@ function MemberAvatar({
       to={profilePath(person.name, workspaceId)}
       title={person.name}
       aria-label={`${person.name} profile`}
-      style={{ background: AVATAR_TONES[index % AVATAR_TONES.length] }}
+      style={{
+        '--avatar-tone': AVATAR_TONES[index % AVATAR_TONES.length],
+      } as CSSProperties}
     >
       {person.initials}
     </Link>

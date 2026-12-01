@@ -29,7 +29,7 @@ type NavItem = {
 // These arrays keep the sidebar content separate from its JSX
 const circleLinks: NavItem[] = [
   { to: '/meetings', label: 'Meetings', icon: '/slides0.svg' },
-  { to: '/tasks', label: 'To-do Tasks', icon: '/square-check0.svg' },
+  { to: '/tasks', label: 'Tasks', icon: '/square-check0.svg' },
   { to: '/discussions', label: 'Discussions', icon: '/msg0.svg' },
 ]
 
@@ -209,16 +209,49 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
           ))}
         </nav>
       </div>
-      {/* Ask Weaver placeholder until the feature is available */}
+      {/* Preserve placeholder behavior until Ask Weaver is available. */}
       <button
         className={`ask-weaver${askNote ? ' is-open' : ''}`}
         type="button"
+        aria-label="Ask Weaver"
         aria-describedby="ask-weaver-note"
         onClick={() => setAskNote((open) => !open)}
       >
-        <img className="ask-weaver-label" src="/ask-weaver.svg" alt="Ask Weaver" width={135} height={40} />
-        <img className="ask-weaver-mark" src="/weaver-mark-scribe.svg" alt="" width={40} height={40} />
-        <span className="ask-weaver-note" id="ask-weaver-note" role="status">
+        <img
+          className="ask-weaver-label"
+          src="/ask-weaver.svg"
+          alt=""
+          width={135}
+          height={40}
+        />
+        <img
+          className="ask-weaver-mark"
+          src="/weaver-mark-scribe.svg"
+          alt=""
+          width={40}
+          height={40}
+        />
+
+        {/* Theme-aware mobile presentation. */}
+        <span className="ask-weaver-mobile">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M8 1L10 7L16 9L10 11L8 17L6 11L0 9L6 7Z" />
+            <path d="M16 12L17 15L20 16L17 17L16 20L15 17L12 16L15 15Z" />
+          </svg>
+          <span>Ask Weaver</span>
+        </span>
+
+        <span
+          className="ask-weaver-note"
+          id="ask-weaver-note"
+          role="status"
+        >
           Coming soon
         </span>
       </button>
@@ -253,6 +286,12 @@ function SwitcherRow({
           </span>
         ) : null}
       </span>
+      {/* Visually identify the currently selected workspace. */}
+      {entry.current && (
+        <span className="workspace-current-check" aria-hidden="true">
+          ✓
+        </span>
+      )}
     </Link>
   )
 }
