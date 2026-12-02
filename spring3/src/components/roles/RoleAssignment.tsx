@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
+import type { FormEvent } from "react";
 
 import {
   defaultRoles,
@@ -10,6 +10,8 @@ import {
 } from "../../data/roles";
 
 import type { UserProfile } from "../../data/profiles";
+
+import "../../styles/profiles.css";
 
 // ============================================
 // COMPONENT PROPERTIES
@@ -41,7 +43,7 @@ export default function RoleAssignment({
   const [searchQuery, setSearchQuery] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Reset selection when switching members
+  // Reset selections when switching members.
   useEffect(() => {
     setSelectedRoleIds([...member.roleIds]);
     setSearchQuery("");
@@ -72,8 +74,9 @@ export default function RoleAssignment({
 
   const isSelf = currentUser.id === member.id;
 
-  // Prevent assigning roles at or above
-  // the manager's highest role.
+  // Prevent assigning roles at or above the
+  // current manager's highest organizational role.
+
   function canModifyRole(role: OrganizationRole): boolean {
     if (!canAssign || isSelf) {
       return false;
@@ -91,8 +94,9 @@ export default function RoleAssignment({
       return false;
     }
 
-    // Prevent modifying members who already
-    // outrank or equal the current manager.
+    // Prevent changes to members who outrank
+    // or equal the current manager.
+
     if (
       memberHighestRole &&
       memberHighestRole.position >= managerPosition
@@ -191,234 +195,212 @@ export default function RoleAssignment({
   }
 
   // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "800px",
-    margin: "0 auto",
-    padding: "24px",
-    color: "inherit",
-  };
-
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "20px",
-    marginBottom: "20px",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 18px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    fontWeight: 600,
-  };
-
-  // ============================================
   // MAIN RENDER
   // ============================================
 
   return (
-    <main style={containerStyle}>
-      <h1>Assign Member Roles</h1>
+    <main className="weaver-profiles">
+      <div
+        className="weaver-container"
+        style={{ maxWidth: "800px" }}
+      >
+        {/* PAGE HEADER */}
 
-      <p style={{ opacity: 0.7 }}>
-        Manage organizational roles and responsibilities
-        for individual members.
-      </p>
+        <header className="weaver-page-header">
+          <div>
+            <h1 className="weaver-page-title">
+              Assign Member Roles
+            </h1>
 
-      <section style={cardStyle}>
-        <h2 style={{ marginTop: 0 }}>
-          {member.name}
-        </h2>
+            <p className="weaver-page-description">
+              Manage organizational roles and responsibilities
+              for individual members.
+            </p>
+          </div>
+        </header>
 
-        <p style={{ opacity: 0.7 }}>
-          @{member.username}
-        </p>
+        {/* MEMBER INFORMATION */}
 
-        <p>
-          {member.position || "Organization Member"}
-          {member.department
-            ? ` | ${member.department}`
-            : ""}
-        </p>
-      </section>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            {member.name}
+          </h2>
 
-      <form onSubmit={handleSubmit}>
-        <section style={cardStyle}>
-          <h2>Available Roles</h2>
+          <p className="weaver-member-username">
+            @{member.username}
+          </p>
 
-          <label
-            htmlFor="role-search"
-            style={{
-              display: "block",
-              marginBottom: "8px",
-            }}
-          >
-            Search roles
-          </label>
+          <p className="weaver-member-position">
+            {member.position || "Organization Member"}
 
-          <input
-            id="role-search"
-            type="search"
-            value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
-            placeholder="Search by name or description"
-            style={{
-              width: "100%",
-              padding: "12px",
-              borderRadius: "8px",
-              border: "1px solid #8885",
-              backgroundColor: "transparent",
-              color: "inherit",
-              boxSizing: "border-box",
-              marginBottom: "20px",
-            }}
-          />
+            {member.department
+              ? ` | ${member.department}`
+              : ""}
+          </p>
+        </section>
 
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-            }}
-          >
-            {filteredRoles.map((role) => {
-              const checked =
-                selectedRoleIds.includes(role.id);
+        {/* ROLE ASSIGNMENT FORM */}
 
-              const editable = canModifyRole(role);
+        <form
+          onSubmit={handleSubmit}
+          className="weaver-form"
+        >
+          <section className="weaver-card">
+            <h2 className="weaver-section-title">
+              Available Roles
+            </h2>
 
-              return (
-                <label
-                  key={role.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    padding: "14px",
-                    border: checked
-                      ? `1px solid ${role.color}`
-                      : "1px solid #8885",
-                    borderRadius: "10px",
-                    opacity: editable ? 1 : 0.55,
-                    cursor: editable
-                      ? "pointer"
-                      : "not-allowed",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={!editable}
-                    onChange={() => toggleRole(role)}
-                  />
+            {/* ROLE SEARCH */}
 
-                  <span
-                    aria-hidden="true"
+            <div className="weaver-form-group">
+              <label
+                htmlFor="role-search"
+                className="weaver-label"
+              >
+                Search roles
+              </label>
+
+              <input
+                id="role-search"
+                type="search"
+                value={searchQuery}
+                onChange={(event) =>
+                  setSearchQuery(event.target.value)
+                }
+                placeholder="Search by name or description"
+                className="weaver-input"
+              />
+            </div>
+
+            {/* ROLE LIST */}
+
+            <div
+              className="weaver-permission-list"
+              style={{ marginTop: "20px" }}
+            >
+              {filteredRoles.map((role) => {
+                const checked =
+                  selectedRoleIds.includes(role.id);
+
+                const editable = canModifyRole(role);
+
+                return (
+                  <label
+                    key={role.id}
+                    className="weaver-permission-item"
                     style={{
-                      width: "12px",
-                      height: "12px",
-                      borderRadius: "50%",
-                      backgroundColor: role.color,
-                      flexShrink: 0,
+                      borderColor: checked
+                        ? role.color
+                        : undefined,
                     }}
-                  />
+                  >
+                    {/* ROLE CHECKBOX */}
 
-                  <span style={{ flex: 1 }}>
-                    <strong>{role.name}</strong>
+                    <input
+                      type="checkbox"
+                      className="weaver-checkbox"
+                      checked={checked}
+                      disabled={!editable}
+                      onChange={() => toggleRole(role)}
+                    />
+
+                    {/* ROLE COLOR */}
+
+                    <span
+                      className="weaver-role-dot"
+                      style={{
+                        backgroundColor: role.color,
+                        width: "12px",
+                        height: "12px",
+                      }}
+                      aria-hidden="true"
+                    />
+
+                    {/* ROLE DETAILS */}
 
                     <span
                       style={{
-                        display: "block",
-                        fontSize: "12px",
-                        opacity: 0.7,
-                        marginTop: "4px",
+                        flex: 1,
+                        minWidth: 0,
                       }}
                     >
-                      {role.description}
+                      <strong className="weaver-permission-label">
+                        {role.name}
+                      </strong>
+
+                      <span
+                        className="weaver-permission-description"
+                        style={{ display: "block" }}
+                      >
+                        {role.description}
+                      </span>
                     </span>
-                  </span>
 
-                  <span
-                    style={{
-                      fontSize: "12px",
-                      opacity: 0.7,
-                    }}
-                  >
-                    Level {role.position}
-                  </span>
-                </label>
-              );
-            })}
+                    {/* HIERARCHY LEVEL */}
 
-            {filteredRoles.length === 0 && (
-              <p>No matching roles found.</p>
-            )}
-          </div>
-        </section>
+                    <span className="weaver-role-meta">
+                      Level {role.position}
+                    </span>
+                  </label>
+                );
+              })}
 
-        {errorMessage && (
-          <p role="alert" style={{ color: "#ef4444" }}>
-            {errorMessage}
-          </p>
-        )}
+              {filteredRoles.length === 0 && (
+                <p className="weaver-card-description">
+                  No matching roles found.
+                </p>
+              )}
+            </div>
+          </section>
 
-        {!canAssign && (
-          <p style={{ opacity: 0.7 }}>
-            You do not have permission to assign roles.
-          </p>
-        )}
+          {/* ERROR MESSAGE */}
 
-        {isSelf && (
-          <p style={{ opacity: 0.7 }}>
-            You cannot change your own roles.
-          </p>
-        )}
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              style={buttonStyle}
+          {errorMessage && (
+            <p
+              role="alert"
+              className="weaver-message weaver-message-error"
             >
-              Cancel
-            </button>
+              {errorMessage}
+            </p>
           )}
 
-          <button
-            type="submit"
-            disabled={!canAssign || isSelf}
-            style={{
-              ...buttonStyle,
-              backgroundColor: "#2563eb",
-              borderColor: "#2563eb",
-              color: "#ffffff",
-              opacity: !canAssign || isSelf ? 0.5 : 1,
-              cursor:
-                !canAssign || isSelf
-                  ? "not-allowed"
-                  : "pointer",
-            }}
-          >
-            Save Roles
-          </button>
-        </div>
-      </form>
+          {/* PERMISSION NOTICES */}
+
+          {!canAssign && (
+            <p className="weaver-card-description">
+              You do not have permission to assign roles.
+            </p>
+          )}
+
+          {isSelf && (
+            <p className="weaver-card-description">
+              You cannot change your own roles.
+            </p>
+          )}
+
+          {/* ACTION BUTTONS */}
+
+          <div className="weaver-form-actions">
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="weaver-btn"
+              >
+                Cancel
+              </button>
+            )}
+
+            <button
+              type="submit"
+              disabled={!canAssign || isSelf}
+              className="weaver-btn weaver-btn-primary"
+            >
+              Save Roles
+            </button>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }

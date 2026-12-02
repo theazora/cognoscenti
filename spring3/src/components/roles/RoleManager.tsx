@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import type { CSSProperties } from "react";
 
 import {
   defaultRoles,
@@ -13,6 +12,8 @@ import type { UserProfile } from "../../data/profiles";
 
 import RoleEditor from "./RoleEditor";
 import RoleAssignment from "./RoleAssignment";
+
+import "../../styles/profiles.css";
 
 // ============================================
 // COMPONENT PROPERTIES
@@ -125,6 +126,10 @@ export default function RoleManager({
     setView("list");
   }
 
+  // ============================================
+  // DELETE ROLE
+  // ============================================
+
   function handleDeleteRole(role: OrganizationRole) {
     if (!canManageRoles || role.isSystem) {
       setErrorMessage(
@@ -176,37 +181,9 @@ export default function RoleManager({
     onMembersChange?.(updatedMembers);
 
     setSelectedMember(undefined);
+    setErrorMessage("");
     setView("list");
   }
-
-  // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "1000px",
-    margin: "0 auto",
-    padding: "24px",
-    color: "inherit",
-  };
-
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "20px",
-    marginBottom: "16px",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "9px 14px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    fontSize: "13px",
-    fontWeight: 600,
-  };
 
   // ============================================
   // ROLE EDITOR VIEW
@@ -251,294 +228,254 @@ export default function RoleManager({
   // ============================================
 
   return (
-    <main style={containerStyle}>
+    <main className="weaver-profiles">
       <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-          marginBottom: "24px",
-        }}
+        className="weaver-container"
+        style={{ maxWidth: "1000px" }}
       >
-        <div>
-          <h1 style={{ marginBottom: "8px" }}>
-            Organization Roles
-          </h1>
+        {/* PAGE HEADER */}
 
-          <p style={{ opacity: 0.7 }}>
-            Manage roles, hierarchy, permissions,
-            and member assignments.
+        <header className="weaver-page-header">
+          <div>
+            <h1 className="weaver-page-title">
+              Organization Roles
+            </h1>
+
+            <p className="weaver-page-description">
+              Manage roles, hierarchy, permissions,
+              and member assignments.
+            </p>
+          </div>
+
+          {canManageRoles && (
+            <button
+              type="button"
+              className="weaver-btn weaver-btn-primary"
+              onClick={() => {
+                setSelectedRole(undefined);
+                setView("create");
+              }}
+            >
+              + Create Role
+            </button>
+          )}
+        </header>
+
+        {/* ====================================
+            ROLE SEARCH
+        ==================================== */}
+
+        <section className="weaver-card weaver-section">
+          <div className="weaver-form-group">
+            <label
+              htmlFor="role-manager-search"
+              className="weaver-label"
+            >
+              Search Roles
+            </label>
+
+            <input
+              id="role-manager-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
+              placeholder="Search by role name or description"
+              className="weaver-input"
+            />
+          </div>
+        </section>
+
+        {/* ====================================
+            ROLE HIERARCHY
+        ==================================== */}
+
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Role Hierarchy
+          </h2>
+
+          <p className="weaver-card-description">
+            Roles are ordered from highest to lowest.
+            Higher roles have greater authority
+            within the organization.
           </p>
-        </div>
 
-        {canManageRoles && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedRole(undefined);
-              setView("create");
-            }}
-            style={{
-              ...buttonStyle,
-              backgroundColor: "#2563eb",
-              borderColor: "#2563eb",
-              color: "#ffffff",
-            }}
+          <div className="weaver-role-hierarchy">
+            {filteredRoles.map((role) => {
+              const assignedCount = memberList.filter(
+                (member) =>
+                  member.roleIds.includes(role.id)
+              ).length;
+
+              return (
+                <div
+                  key={role.id}
+                  className="weaver-role-card"
+                >
+                  {/* ROLE INFORMATION */}
+
+                  <div className="weaver-role-info">
+                    <span
+                      className="weaver-role-color"
+                      style={{
+                        backgroundColor: role.color,
+                      }}
+                      aria-hidden="true"
+                    />
+
+                    <div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "8px",
+                        }}
+                      >
+                        <h3 className="weaver-role-name">
+                          {role.name}
+                        </h3>
+
+                        {role.isSystem && (
+                          <span className="weaver-role-meta">
+                            System
+                          </span>
+                        )}
+
+                        {role.isDefault && (
+                          <span className="weaver-role-meta">
+                            Default
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="weaver-card-description">
+                        {role.description}
+                      </p>
+
+                      <p className="weaver-role-meta">
+                        Level {role.position} |{" "}
+                        {assignedCount} member(s) |{" "}
+                        {role.permissions.length} permissions
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* ROLE ACTIONS */}
+
+                  {canManageRoles && !role.isSystem && (
+                    <div className="weaver-role-actions">
+                      <button
+                        type="button"
+                        className="weaver-btn"
+                        onClick={() => {
+                          setSelectedRole(role);
+                          setView("edit");
+                        }}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="weaver-btn weaver-btn-danger"
+                        onClick={() =>
+                          handleDeleteRole(role)
+                        }
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {filteredRoles.length === 0 && (
+              <p className="weaver-card-description">
+                No matching roles found.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* ====================================
+            MEMBER ROLE ASSIGNMENTS
+        ==================================== */}
+
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Member Role Assignments
+          </h2>
+
+          {memberList.length === 0 ? (
+            <p className="weaver-card-description">
+              No members have been loaded.
+            </p>
+          ) : (
+            <div className="weaver-permission-list">
+              {memberList.map((member) => (
+                <div
+                  key={member.id}
+                  className="weaver-role-card"
+                >
+                  {/* MEMBER INFORMATION */}
+
+                  <div>
+                    <h3 className="weaver-role-name">
+                      {member.name}
+                    </h3>
+
+                    <p className="weaver-member-username">
+                      @{member.username}
+                    </p>
+
+                    <p className="weaver-role-meta">
+                      {member.roleIds
+                        .map(
+                          (roleId) =>
+                            roles.find(
+                              (role) =>
+                                role.id === roleId
+                            )?.name ?? roleId
+                        )
+                        .join(", ") || "No roles"}
+                    </p>
+                  </div>
+
+                  {/* MANAGE MEMBER ROLES */}
+
+                  {canAssignRoles && (
+                    <button
+                      type="button"
+                      className="weaver-btn"
+                      onClick={() => {
+                        setSelectedMember(member);
+                        setView("assign");
+                      }}
+                    >
+                      Manage Roles
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* ERROR MESSAGE */}
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="weaver-message weaver-message-error"
           >
-            + Create Role
-          </button>
+            {errorMessage}
+          </p>
         )}
       </div>
-
-      {/* ====================================
-          ROLE SEARCH
-      ==================================== */}
-
-      <section style={cardStyle}>
-        <label
-          htmlFor="role-manager-search"
-          style={{
-            display: "block",
-            marginBottom: "8px",
-            fontWeight: 600,
-          }}
-        >
-          Search Roles
-        </label>
-
-        <input
-          id="role-manager-search"
-          type="search"
-          value={searchQuery}
-          onChange={(event) =>
-            setSearchQuery(event.target.value)
-          }
-          placeholder="Search by role name or description"
-          style={{
-            width: "100%",
-            padding: "12px",
-            borderRadius: "8px",
-            border: "1px solid #8885",
-            backgroundColor: "transparent",
-            color: "inherit",
-            boxSizing: "border-box",
-          }}
-        />
-      </section>
-
-      {/* ====================================
-          ROLE LIST
-      ==================================== */}
-
-      <section style={cardStyle}>
-        <h2>Role Hierarchy</h2>
-
-        <p style={{ opacity: 0.7, fontSize: "13px" }}>
-          Roles are ordered from highest to lowest.
-          Higher roles have greater authority
-          within the organization.
-        </p>
-
-        {filteredRoles.map((role) => {
-          const assignedCount = memberList.filter(
-            (member) =>
-              member.roleIds.includes(role.id)
-          ).length;
-
-          return (
-            <div
-              key={role.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "16px",
-                padding: "16px",
-                border: "1px solid #8885",
-                borderRadius: "10px",
-                marginBottom: "12px",
-                flexWrap: "wrap",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  flex: 1,
-                }}
-              >
-                <span
-                  style={{
-                    width: "12px",
-                    height: "12px",
-                    borderRadius: "50%",
-                    backgroundColor: role.color,
-                    flexShrink: 0,
-                  }}
-                />
-
-                <div>
-                  <strong>{role.name}</strong>
-
-                  {role.isSystem && (
-                    <span
-                      style={{
-                        marginLeft: "8px",
-                        fontSize: "11px",
-                        opacity: 0.6,
-                      }}
-                    >
-                      System
-                    </span>
-                  )}
-
-                  {role.isDefault && (
-                    <span
-                      style={{
-                        marginLeft: "8px",
-                        fontSize: "11px",
-                        opacity: 0.6,
-                      }}
-                    >
-                      Default
-                    </span>
-                  )}
-
-                  <p
-                    style={{
-                      margin: "5px 0",
-                      fontSize: "13px",
-                      opacity: 0.7,
-                    }}
-                  >
-                    {role.description}
-                  </p>
-
-                  <small style={{ opacity: 0.65 }}>
-                    Level {role.position} |{" "}
-                    {assignedCount} member(s) |{" "}
-                    {role.permissions.length} permissions
-                  </small>
-                </div>
-              </div>
-
-              {canManageRoles && !role.isSystem && (
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedRole(role);
-                      setView("edit");
-                    }}
-                    style={buttonStyle}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleDeleteRole(role)
-                    }
-                    style={{
-                      ...buttonStyle,
-                      color: "#ef4444",
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })}
-
-        {filteredRoles.length === 0 && (
-          <p>No matching roles found.</p>
-        )}
-      </section>
-
-      {/* ====================================
-          MEMBER ROLE ASSIGNMENTS
-      ==================================== */}
-
-      <section style={cardStyle}>
-        <h2>Member Role Assignments</h2>
-
-        {memberList.length === 0 ? (
-          <p style={{ opacity: 0.7 }}>
-            No members have been loaded.
-          </p>
-        ) : (
-          memberList.map((member) => (
-            <div
-              key={member.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "12px",
-                padding: "14px",
-                borderBottom: "1px solid #8885",
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <strong>{member.name}</strong>
-
-                <p
-                  style={{
-                    margin: "4px 0",
-                    fontSize: "13px",
-                    opacity: 0.7,
-                  }}
-                >
-                  @{member.username}
-                </p>
-
-                <small>
-                  {member.roleIds
-                    .map(
-                      (roleId) =>
-                        roles.find(
-                          (role) =>
-                            role.id === roleId
-                        )?.name ?? roleId
-                    )
-                    .join(", ") || "No roles"}
-                </small>
-              </div>
-
-              {canAssignRoles && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedMember(member);
-                    setView("assign");
-                  }}
-                  style={buttonStyle}
-                >
-                  Manage Roles
-                </button>
-              )}
-            </div>
-          ))
-        )}
-      </section>
-
-      {errorMessage && (
-        <p role="alert" style={{ color: "#ef4444" }}>
-          {errorMessage}
-        </p>
-      )}
     </main>
   );
 }

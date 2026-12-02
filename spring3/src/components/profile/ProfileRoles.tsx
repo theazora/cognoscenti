@@ -6,6 +6,8 @@ import {
   type OrganizationRole,
 } from "../../data/roles";
 
+import "../../styles/profiles.css";
+
 // ============================================
 // TYPES
 // ============================================
@@ -89,37 +91,12 @@ export default function ProfileRoles({
   showHierarchy = true,
   showEmptyMessage = true,
 }: ProfileRolesProps) {
-  const sizes = {
-    small: {
-      fontSize: "11px",
-      padding: "3px 8px",
-      dotSize: "6px",
-    },
-    medium: {
-      fontSize: "13px",
-      padding: "5px 12px",
-      dotSize: "8px",
-    },
-    large: {
-      fontSize: "15px",
-      padding: "7px 15px",
-      dotSize: "10px",
-    },
-  };
-
-  const selectedSize = sizes[size];
-
   const displayedRoles = showHierarchy
     ? sortProfileRoles(roles)
     : roles;
 
-  const containerStyle: CSSProperties = {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: "8px",
-    width: "100%",
-  };
+  // Only dynamic role colors remain inline.
+  // All shared sizing and layout use CSS classes.
 
   // ============================================
   // EMPTY STATE
@@ -131,13 +108,7 @@ export default function ProfileRoles({
     }
 
     return (
-      <p
-        style={{
-          opacity: 0.6,
-          fontSize: "13px",
-          margin: 0,
-        }}
-      >
+      <p className="weaver-card-description">
         No roles assigned.
       </p>
     );
@@ -149,59 +120,45 @@ export default function ProfileRoles({
 
   return (
     <div
-      style={containerStyle}
+      className="weaver-role-list"
+      role="group"
       aria-label="Member roles"
     >
-      {displayedRoles.map((role) => (
-        <span
-          key={role.id}
-          title={role.description || role.name}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "7px",
-            padding: selectedSize.padding,
-            border: `1px solid ${role.color}`,
-            borderRadius: "20px",
-            backgroundColor: "transparent",
-            color: "inherit",
-            fontSize: selectedSize.fontSize,
-            fontWeight: 600,
-            lineHeight: 1.4,
-            whiteSpace: "normal",
-          }}
-        >
-          {/* Colored role indicator */}
+      {displayedRoles.map((role) => {
+        const badgeStyle: CSSProperties = {
+          borderColor: role.color,
+        };
+
+        const dotStyle: CSSProperties = {
+          backgroundColor: role.color,
+        };
+
+        return (
           <span
-            aria-hidden="true"
-            style={{
-              width: selectedSize.dotSize,
-              height: selectedSize.dotSize,
-              minWidth: selectedSize.dotSize,
-              borderRadius: "50%",
-              backgroundColor: role.color,
-              flexShrink: 0,
-              display: "inline-block",
-            }}
-          />
-
-          {/* Role name */}
-          <span>{role.name}</span>
-
-          {/* Optional description */}
-          {showDescriptions && role.description && (
+            key={role.id}
+            title={role.description || role.name}
+            className={`weaver-role-badge weaver-role-badge-${size}`}
+            style={badgeStyle}
+          >
+            {/* Colored role indicator */}
             <span
-              style={{
-                fontSize: "11px",
-                fontWeight: 400,
-                opacity: 0.75,
-              }}
-            >
-              ({role.description})
-            </span>
-          )}
-        </span>
-      ))}
+              className="weaver-role-dot"
+              style={dotStyle}
+              aria-hidden="true"
+            />
+
+            {/* Role name */}
+            <span>{role.name}</span>
+
+            {/* Optional description */}
+            {showDescriptions && role.description && (
+              <span className="weaver-role-description">
+                ({role.description})
+              </span>
+            )}
+          </span>
+        );
+      })}
     </div>
   );
 }

@@ -1,12 +1,18 @@
 
-import { useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 import {
   allPermissions,
   type OrganizationRole,
   type Permission,
 } from "../../data/roles";
+
+import "../../styles/profiles.css";
+
+// ============================================
+// COMPONENT PROPERTIES
+// ============================================
 
 type RolePermissionsProps = {
   role: OrganizationRole;
@@ -15,6 +21,10 @@ type RolePermissionsProps = {
   canManagePermissions?: boolean;
   allowedPermissions?: Permission[];
 };
+
+// ============================================
+// PERMISSION LABELS
+// ============================================
 
 const permissionLabels: Record<Permission, string> = {
   manage_organization: "Manage Organization",
@@ -33,6 +43,10 @@ const permissionLabels: Record<Permission, string> = {
   manage_announcements: "Manage Announcements",
   moderate_discussions: "Moderate Discussions",
 };
+
+// ============================================
+// PERMISSION CATEGORIES
+// ============================================
 
 const categories: {
   title: string;
@@ -80,6 +94,10 @@ const categories: {
   },
 ];
 
+// ============================================
+// MAIN COMPONENT
+// ============================================
+
 export default function RolePermissions({
   role,
   onSave,
@@ -92,6 +110,16 @@ export default function RolePermissions({
 
   const [error, setError] = useState("");
 
+  // Reset selections when switching roles.
+  useEffect(() => {
+    setSelectedPermissions([...role.permissions]);
+    setError("");
+  }, [role]);
+
+  // ============================================
+  // PERMISSION CHECKS
+  // ============================================
+
   const canEdit =
     canManagePermissions && !role.isSystem;
 
@@ -102,6 +130,10 @@ export default function RolePermissions({
         allowedPermissions.includes(permission))
     );
   }
+
+  // ============================================
+  // TOGGLE PERMISSION
+  // ============================================
 
   function togglePermission(permission: Permission) {
     if (!canChange(permission)) return;
@@ -114,6 +146,10 @@ export default function RolePermissions({
 
     setError("");
   }
+
+  // ============================================
+  // SAVE PERMISSIONS
+  // ============================================
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,155 +165,172 @@ export default function RolePermissions({
         selectedPermissions.includes(permission)
     );
 
-    if (changedPermissions.some((p) => !canChange(p))) {
+    if (
+      changedPermissions.some(
+        (permission) => !canChange(permission)
+      )
+    ) {
       setError("You cannot change these permissions.");
       return;
     }
 
     onSave({
       ...role,
-      permissions: selectedPermissions,
+      permissions: [...selectedPermissions],
     });
   }
 
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "20px",
-    marginBottom: "16px",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 16px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    background: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-  };
+  // ============================================
+  // MAIN RENDER
+  // ============================================
 
   return (
-    <form onSubmit={handleSave}>
-      <div style={{ marginBottom: "24px" }}>
-        <h1>Role Permissions</h1>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-          }}
-        >
-          <span
-            style={{
-              width: "14px",
-              height: "14px",
-              borderRadius: "50%",
-              background: role.color,
-            }}
-          />
-
-          <h2>{role.name}</h2>
-        </div>
-
-        <p>{role.description}</p>
-
-        <p style={{ opacity: 0.7 }}>
-          {selectedPermissions.length} of{" "}
-          {allPermissions.length} permissions enabled
-        </p>
-
-        {role.isSystem && (
-          <p>
-            This is a protected system role.
-            Its permissions cannot be edited here.
-          </p>
-        )}
-      </div>
-
-      {categories.map((category) => (
-        <section
-          key={category.title}
-          style={cardStyle}
-        >
-          <h3>{category.title}</h3>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-            }}
-          >
-            {category.permissions.map((permission) => (
-              <label
-                key={permission}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: "10px",
-                  border: "1px solid #8883",
-                  borderRadius: "8px",
-                  cursor: canChange(permission)
-                    ? "pointer"
-                    : "not-allowed",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedPermissions.includes(
-                    permission
-                  )}
-                  disabled={!canChange(permission)}
-                  onChange={() =>
-                    togglePermission(permission)
-                  }
-                />
-
-                <span>{permissionLabels[permission]}</span>
-              </label>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {error && (
-        <p role="alert" style={{ color: "#ef4444" }}>
-          {error}
-        </p>
-      )}
-
+    <main className="weaver-profiles">
       <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: "12px",
-        }}
+        className="weaver-container"
+        style={{ maxWidth: "850px" }}
       >
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            style={buttonStyle}
-          >
-            Cancel
-          </button>
-        )}
-
-        <button
-          type="submit"
-          disabled={!canEdit}
-          style={{
-            ...buttonStyle,
-            background: "#2563eb",
-            color: "#ffffff",
-            opacity: canEdit ? 1 : 0.5,
-          }}
+        <form
+          onSubmit={handleSave}
+          className="weaver-form"
         >
-          Save Permissions
-        </button>
+          {/* PAGE HEADER */}
+
+          <header className="weaver-page-header">
+            <div>
+              <h1 className="weaver-page-title">
+                Role Permissions
+              </h1>
+
+              <p className="weaver-page-description">
+                Review and manage the permissions
+                assigned to an organizational role.
+              </p>
+            </div>
+          </header>
+
+          {/* ROLE INFORMATION */}
+
+          <section className="weaver-card">
+            <div className="weaver-role-info">
+              <span
+                className="weaver-role-color"
+                style={{
+                  backgroundColor: role.color,
+                }}
+                aria-hidden="true"
+              />
+
+              <h2 className="weaver-role-name">
+                {role.name}
+              </h2>
+            </div>
+
+            <p className="weaver-card-description">
+              {role.description}
+            </p>
+
+            <p className="weaver-role-meta">
+              {selectedPermissions.length} of{" "}
+              {allPermissions.length} permissions enabled
+            </p>
+
+            {/* PROTECTED ROLE WARNING */}
+
+            {role.isSystem && (
+              <p
+                role="status"
+                className="weaver-message"
+              >
+                This is a protected system role.
+                Its permissions cannot be edited here.
+              </p>
+            )}
+
+            {!canManagePermissions && (
+              <p className="weaver-card-description">
+                You do not have permission to manage
+                this role's permissions.
+              </p>
+            )}
+          </section>
+
+          {/* PERMISSION CATEGORIES */}
+
+          {categories.map((category) => (
+            <section
+              key={category.title}
+              className="weaver-card"
+            >
+              <h2 className="weaver-section-title">
+                {category.title}
+              </h2>
+
+              <div className="weaver-permission-list">
+                {category.permissions.map((permission) => {
+                  const editable = canChange(permission);
+
+                  return (
+                    <label
+                      key={permission}
+                      className="weaver-permission-item"
+                    >
+                      <input
+                        type="checkbox"
+                        className="weaver-checkbox"
+                        checked={selectedPermissions.includes(
+                          permission
+                        )}
+                        disabled={!editable}
+                        onChange={() =>
+                          togglePermission(permission)
+                        }
+                      />
+
+                      <span className="weaver-permission-label">
+                        {permissionLabels[permission]}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+
+          {/* ERROR MESSAGE */}
+
+          {error && (
+            <p
+              role="alert"
+              className="weaver-message weaver-message-error"
+            >
+              {error}
+            </p>
+          )}
+
+          {/* ACTION BUTTONS */}
+
+          <div className="weaver-form-actions">
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="weaver-btn"
+              >
+                Cancel
+              </button>
+            )}
+
+            <button
+              type="submit"
+              disabled={!canEdit}
+              className="weaver-btn weaver-btn-primary"
+            >
+              Save Permissions
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </main>
   );
 }

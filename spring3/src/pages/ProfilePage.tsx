@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
 
 import {
   defaultProfiles,
@@ -17,6 +16,8 @@ import {
 
 import ProfileView from "../components/profile/ProfileView";
 import ProfileEdit from "../components/profile/ProfileEdit";
+
+import "../styles/profiles.css";
 
 // ============================================
 // COMPONENT PROPERTIES
@@ -48,13 +49,12 @@ export default function ProfilePage({
   // PROFILE STATE
   // ============================================
 
-  const initialProfile =
-    (profileId
-      ? getProfileById(profileId, profiles)
-      : currentUser
-        ? getProfileById(currentUser.id, profiles) ??
-          currentUser
-        : profiles[0]);
+  const initialProfile = profileId
+    ? getProfileById(profileId, profiles)
+    : currentUser
+      ? getProfileById(currentUser.id, profiles) ??
+        currentUser
+      : profiles[0];
 
   const [profile, setProfile] = useState<
     UserProfile | undefined
@@ -65,16 +65,17 @@ export default function ProfilePage({
   const [successMessage, setSuccessMessage] =
     useState("");
 
-  // Update displayed profile when the
-  // selected member or supplied data changes.
+  // ============================================
+  // UPDATE SELECTED PROFILE
+  // ============================================
+
   useEffect(() => {
-    const nextProfile =
-      (profileId
-        ? getProfileById(profileId, profiles)
-        : currentUser
-          ? getProfileById(currentUser.id, profiles) ??
-            currentUser
-          : profiles[0]);
+    const nextProfile = profileId
+      ? getProfileById(profileId, profiles)
+      : currentUser
+        ? getProfileById(currentUser.id, profiles) ??
+          currentUser
+        : profiles[0];
 
     setProfile(nextProfile);
     setIsEditing(false);
@@ -114,18 +115,11 @@ export default function ProfilePage({
   const canEdit =
     canEditOwnProfile || canEditOtherProfiles;
 
-  // Only role managers should see the role
-  // assignment controls in ProfileEdit.
-  // Actual authorization must be enforced
-  // by the backend.
-  const canAssignRoles = Boolean(
-    currentUser &&
-      hasPermission(
-        currentUser.roleIds,
-        "assign_roles",
-        availableRoles
-      )
-  );
+  // Role assignment is managed separately
+  // through RoleAssignment.tsx.
+  //
+  // Backend authorization is still required
+  // before profile changes are persisted.
 
   // ============================================
   // SAVE PROFILE
@@ -137,8 +131,8 @@ export default function ProfilePage({
     }
 
     // Preserve the profile's identity.
-    // Role changes are handled separately
-    // by RoleAssignment.tsx.
+    // Role changes are handled separately.
+
     const savedProfile: UserProfile = {
       ...profile,
       ...updatedProfile,
@@ -149,6 +143,7 @@ export default function ProfilePage({
 
     setProfile(savedProfile);
     setIsEditing(false);
+
     setSuccessMessage(
       "Profile updated in this session."
     );
@@ -180,50 +175,37 @@ export default function ProfilePage({
   }
 
   // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "1100px",
-    margin: "0 auto",
-    padding: "20px",
-    color: "inherit",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 16px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    fontSize: "13px",
-    fontWeight: 600,
-  };
-
-  // ============================================
   // PROFILE NOT FOUND
   // ============================================
 
   if (!profile) {
     return (
-      <main style={containerStyle}>
-        <h1>Profile Not Found</h1>
+      <main className="weaver-profiles">
+        <div
+          className="weaver-container"
+          style={{ maxWidth: "1100px" }}
+        >
+          <section className="weaver-empty-state">
+            <h1 className="weaver-page-title">
+              Profile Not Found
+            </h1>
 
-        <p>
-          The requested member profile could not
-          be found.
-        </p>
+            <p className="weaver-page-description">
+              The requested member profile could not
+              be found.
+            </p>
 
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            style={buttonStyle}
-          >
-            Back to Directory
-          </button>
-        )}
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="weaver-btn"
+              >
+                Back to Directory
+              </button>
+            )}
+          </section>
+        </div>
       </main>
     );
   }
@@ -233,89 +215,75 @@ export default function ProfilePage({
   // ============================================
 
   return (
-    <main style={containerStyle}>
-      {/* ====================================
-          PAGE NAVIGATION
-      ==================================== */}
-
+    <main className="weaver-profiles">
       <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "12px",
-          flexWrap: "wrap",
-          marginBottom: "20px",
-        }}
+        className="weaver-container"
+        style={{ maxWidth: "1100px" }}
       >
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            style={buttonStyle}
+        {/* ====================================
+            PAGE NAVIGATION
+        ==================================== */}
+
+        <div className="weaver-profile-navigation">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="weaver-btn"
+            >
+              ← Back to Directory
+            </button>
+          )}
+
+          <span className="weaver-profile-navigation-label">
+            Weaver Member Profile
+          </span>
+        </div>
+
+        {/* ====================================
+            SUCCESS MESSAGE
+        ==================================== */}
+
+        {successMessage && (
+          <p
+            role="status"
+            className="weaver-message weaver-message-success"
           >
-            ← Back to Directory
-          </button>
+            {successMessage}
+          </p>
         )}
 
-        <span
-          style={{
-            fontSize: "13px",
-            opacity: 0.65,
-          }}
-        >
-          Weaver Member Profile
-        </span>
+        {/* ====================================
+            PROFILE EDIT MODE
+        ==================================== */}
+
+        {isEditing && canEdit ? (
+          <ProfileEdit
+            profile={profile}
+            canAssignRoles={false}
+            onSave={handleSave}
+            onCancel={() => {
+              setIsEditing(false);
+            }}
+          />
+        ) : (
+          /* ====================================
+             PROFILE VIEW MODE
+          ==================================== */
+
+          <ProfileView
+            profile={profile}
+            canEdit={canEdit}
+            onEdit={() => {
+              if (canEdit) {
+                setIsEditing(true);
+                setSuccessMessage("");
+              }
+            }}
+            onViewSupervisor={handleViewSupervisor}
+          />
+        )}
       </div>
-
-      {/* ====================================
-          SUCCESS MESSAGE
-      ==================================== */}
-
-      {successMessage && (
-        <p
-          role="status"
-          style={{
-            padding: "12px 16px",
-            border: "1px solid #22c55e",
-            borderRadius: "8px",
-            marginBottom: "20px",
-          }}
-        >
-          {successMessage}
-        </p>
-      )}
-
-      {/* ====================================
-          PROFILE EDIT MODE
-      ==================================== */}
-
-      {isEditing && canEdit ? (
-        <ProfileEdit
-          profile={profile}
-          canAssignRoles={false}
-          onSave={handleSave}
-          onCancel={() => {
-            setIsEditing(false);
-          }}
-        />
-      ) : (
-        /* ====================================
-           PROFILE VIEW MODE
-        ==================================== */
-
-        <ProfileView
-          profile={profile}
-          canEdit={canEdit}
-          onEdit={() => {
-            if (canEdit) {
-              setIsEditing(true);
-              setSuccessMessage("");
-            }
-          }}
-          onViewSupervisor={handleViewSupervisor}
-        />
-      )}
     </main>
   );
 }

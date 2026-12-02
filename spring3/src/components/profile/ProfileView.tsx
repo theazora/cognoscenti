@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import type { CSSProperties } from "react";
 
 import type { UserProfile } from "../../data/profiles";
 
@@ -12,6 +11,8 @@ import {
 import ProfileRoles, {
   getProfileRoles,
 } from "./ProfileRoles";
+
+import "../../styles/profiles.css";
 
 // ============================================
 // COMPONENT PROPERTIES
@@ -47,48 +48,11 @@ export default function ProfileView({
 
   const initials = getProfileInitials(profile);
 
+  const status = profile.status || "offline";
+
   const statusColor = getProfileStatusColor(
     profile.status
   );
-
-  // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "950px",
-    margin: "0 auto",
-    padding: "24px",
-    color: "inherit",
-  };
-
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "20px",
-    marginBottom: "20px",
-    backgroundColor: "transparent",
-  };
-
-  const labelStyle: CSSProperties = {
-    fontSize: "12px",
-    opacity: 0.65,
-    marginBottom: "5px",
-  };
-
-  const valueStyle: CSSProperties = {
-    fontSize: "15px",
-    fontWeight: 500,
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 16px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-  };
 
   // ============================================
   // REUSABLE INFORMATION FIELD
@@ -99,9 +63,12 @@ export default function ProfileView({
     value?: string
   ) {
     return (
-      <div>
-        <div style={labelStyle}>{label}</div>
-        <div style={valueStyle}>
+      <div className="weaver-detail-item">
+        <div className="weaver-detail-label">
+          {label}
+        </div>
+
+        <div className="weaver-detail-value">
           {value || "Not provided"}
         </div>
       </div>
@@ -114,27 +81,18 @@ export default function ProfileView({
 
   function renderHeader() {
     return (
-      <section
-        style={{
-          ...cardStyle,
-          padding: 0,
-          overflow: "hidden",
-        }}
-      >
+      <section className="weaver-profile-header">
         {/* Profile Banner */}
         <div
+          className="weaver-profile-banner"
           style={{
-            height: "150px",
-            backgroundColor: "#1e293b",
             backgroundImage: profile.bannerUrl
               ? `url("${profile.bannerUrl}")`
               : undefined,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
           }}
         />
 
-        <div style={{ padding: "20px" }}>
+        <div className="weaver-profile-header-content">
           <div
             style={{
               display: "flex",
@@ -147,37 +105,25 @@ export default function ProfileView({
             <div
               style={{
                 position: "relative",
-                marginTop: "-65px",
                 flexShrink: 0,
               }}
             >
               <div
+                className="weaver-profile-avatar"
                 style={{
-                  width: "110px",
-                  height: "110px",
-                  borderRadius: "50%",
-                  border: "4px solid #1e293b",
-                  backgroundColor: "#334155",
                   backgroundImage: profile.avatarUrl
                     ? `url("${profile.avatarUrl}")`
                     : undefined,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#ffffff",
-                  fontSize: "32px",
-                  fontWeight: 700,
-                  boxSizing: "border-box",
                 }}
               >
                 {!profile.avatarUrl && initials}
               </div>
 
-              {/* Online Status */}
+              {/* Online Status - Accessibility Fixed */}
               <span
-                title={profile.status || "offline"}
+                role="img"
+                aria-label={`Status: ${status}`}
+                title={status}
                 style={{
                   position: "absolute",
                   bottom: "7px",
@@ -198,31 +144,28 @@ export default function ProfileView({
                 minWidth: "200px",
               }}
             >
-              <h1 style={{ margin: "0 0 4px" }}>
+              <h1 className="weaver-profile-name">
                 {profile.name}
               </h1>
 
-              <p
-                style={{
-                  margin: "0 0 10px",
-                  opacity: 0.65,
-                }}
-              >
+              <p className="weaver-profile-username">
                 @{profile.username}
               </p>
 
-              <p style={{ margin: "0 0 12px" }}>
+              <p className="weaver-profile-position">
                 {profile.position || "Member"}
 
                 {profile.department &&
                   ` | ${profile.department}`}
               </p>
 
-              <ProfileRoles
-                roles={roles}
-                size="medium"
-                showHierarchy
-              />
+              <div className="weaver-role-list">
+                <ProfileRoles
+                  roles={roles}
+                  size="medium"
+                  showHierarchy
+                />
+              </div>
             </div>
 
             {/* Edit Button */}
@@ -230,7 +173,7 @@ export default function ProfileView({
               <button
                 type="button"
                 onClick={onEdit}
-                style={buttonStyle}
+                className="weaver-btn weaver-btn-primary"
               >
                 Edit Profile
               </button>
@@ -255,12 +198,7 @@ export default function ProfileView({
     return (
       <nav
         aria-label="Profile sections"
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginBottom: "20px",
-          flexWrap: "wrap",
-        }}
+        className="weaver-tabs"
       >
         {tabs.map((tab) => (
           <button
@@ -268,26 +206,16 @@ export default function ProfileView({
             type="button"
             onClick={() => setActiveTab(tab)}
             aria-pressed={activeTab === tab}
+            className={`weaver-tab ${
+              activeTab === tab ? "active" : ""
+            }`}
             style={{
-              ...buttonStyle,
-              backgroundColor:
-                activeTab === tab
-                  ? "#2563eb"
-                  : "transparent",
-              color:
-                activeTab === tab
-                  ? "#ffffff"
-                  : "inherit",
-                border:
-                  activeTab === tab
-                    ? "1px solid #2563eb"
-                    : "1px solid #8885",
-                textTransform: "capitalize",
-              }}
-            >
-              {tab}
-            </button>
-          ))}
+              textTransform: "capitalize",
+            }}
+          >
+            {tab}
+          </button>
+        ))}
       </nav>
     );
   }
@@ -299,26 +227,23 @@ export default function ProfileView({
   function renderOverview() {
     return (
       <>
-        <section style={cardStyle}>
-          <h2>About</h2>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            About
+          </h2>
 
-          <p style={{ lineHeight: 1.7 }}>
+          <p className="weaver-card-description">
             {profile.bio ||
               "This member has not added a bio yet."}
           </p>
         </section>
 
-        <section style={cardStyle}>
-          <h2>Professional Information</h2>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Professional Information
+          </h2>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: "24px",
-            }}
-          >
+          <div className="weaver-profile-details">
             {renderDetail(
               "Position",
               profile.position
@@ -341,34 +266,27 @@ export default function ProfileView({
           </div>
         </section>
 
-        <section style={cardStyle}>
-          <h2>Skills</h2>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Skills
+          </h2>
 
           {profile.skills &&
           profile.skills.length > 0 ? (
-            <div
-              style={{
-                display: "flex",
-                gap: "8px",
-                flexWrap: "wrap",
-              }}
-            >
+            <div className="weaver-skills">
               {profile.skills.map((skill) => (
                 <span
                   key={skill}
-                  style={{
-                    padding: "6px 12px",
-                    border: "1px solid #8885",
-                    borderRadius: "20px",
-                    fontSize: "13px",
-                  }}
+                  className="weaver-skill"
                 >
                   {skill}
                 </span>
               ))}
             </div>
           ) : (
-            <p>No skills added yet.</p>
+            <p className="weaver-card-description">
+              No skills added yet.
+            </p>
           )}
         </section>
       </>
@@ -382,17 +300,12 @@ export default function ProfileView({
   function renderOrganization() {
     return (
       <>
-        <section style={cardStyle}>
-          <h2>Organization Information</h2>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Organization Information
+          </h2>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(180px, 1fr))",
-              gap: "24px",
-            }}
-          >
+          <div className="weaver-profile-details">
             {renderDetail(
               "Organization",
               profile.organizationId
@@ -415,10 +328,12 @@ export default function ProfileView({
           </div>
         </section>
 
-        <section style={cardStyle}>
-          <h2>Chain of Command</h2>
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Chain of Command
+          </h2>
 
-          <p style={{ opacity: 0.7 }}>
+          <p className="weaver-card-description">
             View this member's organizational
             reporting structure.
           </p>
@@ -436,17 +351,14 @@ export default function ProfileView({
             {profile.supervisor && (
               <>
                 <div
+                  className="weaver-card"
                   style={{
-                    border: "1px solid #8885",
-                    borderRadius: "10px",
-                    padding: "20px",
                     width: "100%",
                     maxWidth: "320px",
-                    boxSizing: "border-box",
                     textAlign: "center",
                   }}
                 >
-                  <div style={labelStyle}>
+                  <div className="weaver-detail-label">
                     Reports To
                   </div>
 
@@ -458,16 +370,12 @@ export default function ProfileView({
                           profile.supervisor
                         )
                       }
-                      style={{
-                        ...buttonStyle,
-                        border: "none",
-                        textDecoration: "underline",
-                      }}
+                      className="weaver-btn"
                     >
                       {profile.supervisor}
                     </button>
                   ) : (
-                    <strong>
+                    <strong className="weaver-detail-value">
                       {profile.supervisor}
                     </strong>
                   )}
@@ -479,23 +387,23 @@ export default function ProfileView({
 
             {/* Current Member */}
             <div
+              className="weaver-card"
               style={{
-                border: "2px solid #2563eb",
-                borderRadius: "10px",
-                padding: "20px",
                 width: "100%",
                 maxWidth: "320px",
-                boxSizing: "border-box",
                 textAlign: "center",
+                border: "2px solid var(--weaver-primary)",
               }}
             >
-              <div style={labelStyle}>
+              <div className="weaver-detail-label">
                 Current Member
               </div>
 
-              <strong>{profile.name}</strong>
+              <strong className="weaver-detail-value">
+                {profile.name}
+              </strong>
 
-              <p style={{ marginBottom: 0 }}>
+              <p className="weaver-card-description">
                 {profile.position || "Member"}
               </p>
             </div>
@@ -511,20 +419,27 @@ export default function ProfileView({
 
   function renderRoles() {
     return (
-      <section style={cardStyle}>
-        <h2>Organization Roles</h2>
+      <section className="weaver-card weaver-section">
+        <h2 className="weaver-section-title">
+          Organization Roles
+        </h2>
 
-        <p style={{ opacity: 0.7 }}>
+        <p className="weaver-card-description">
           Roles define this member's organizational
           responsibilities and access permissions.
         </p>
 
-        <ProfileRoles
-          roles={roles}
-          size="large"
-          showDescriptions
-          showHierarchy
-        />
+        <div
+          className="weaver-role-list"
+          style={{ marginTop: "18px" }}
+        >
+          <ProfileRoles
+            roles={roles}
+            size="large"
+            showDescriptions
+            showHierarchy
+          />
+        </div>
       </section>
     );
   }
@@ -534,19 +449,24 @@ export default function ProfileView({
   // ============================================
 
   return (
-    <main style={containerStyle}>
-      {renderHeader()}
+    <main className="weaver-profiles">
+      <div
+        className="weaver-container"
+        style={{ maxWidth: "950px" }}
+      >
+        {renderHeader()}
 
-      {renderNavigation()}
+        {renderNavigation()}
 
-      {activeTab === "overview" &&
-        renderOverview()}
+        {activeTab === "overview" &&
+          renderOverview()}
 
-      {activeTab === "organization" &&
-        renderOrganization()}
+        {activeTab === "organization" &&
+          renderOrganization()}
 
-      {activeTab === "roles" &&
-        renderRoles()}
+        {activeTab === "roles" &&
+          renderRoles()}
+      </div>
     </main>
   );
 }

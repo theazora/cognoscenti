@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
 
 import {
   defaultRoles,
@@ -14,6 +13,8 @@ import {
 } from "../data/profiles";
 
 import RoleManager from "../components/roles/RoleManager";
+
+import "../styles/profiles.css";
 
 // ============================================
 // COMPONENT PROPERTIES
@@ -57,7 +58,10 @@ export default function RoleManagementPage({
   const [successMessage, setSuccessMessage] =
     useState("");
 
-  // Synchronize with data supplied by the parent.
+  // ============================================
+  // SYNCHRONIZE PARENT DATA
+  // ============================================
+
   useEffect(() => {
     setRoles([...initialRoles]);
   }, [initialRoles]);
@@ -72,6 +76,7 @@ export default function RoleManagementPage({
 
   // Do not assume that the first member
   // is an administrator.
+
   const activeUser = currentUser;
 
   // ============================================
@@ -111,6 +116,7 @@ export default function RoleManagementPage({
     }
 
     setRoles(updatedRoles);
+
     setSuccessMessage(
       "Role changes updated in this session."
     );
@@ -130,6 +136,7 @@ export default function RoleManagementPage({
     }
 
     setMembers(updatedMembers);
+
     setSuccessMessage(
       "Member role assignments updated in this session."
     );
@@ -138,64 +145,39 @@ export default function RoleManagementPage({
   }
 
   // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "24px",
-    color: "inherit",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 16px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    fontSize: "13px",
-    fontWeight: 600,
-  };
-
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "24px",
-    marginBottom: "20px",
-  };
-
-  // ============================================
   // ACCESS DENIED
   // ============================================
 
   if (!activeUser || !canAccessManagement) {
     return (
-      <main style={containerStyle}>
-        <section style={cardStyle}>
-          <h1>Access Denied</h1>
+      <main className="weaver-profiles">
+        <div className="weaver-container">
+          <section className="weaver-card">
+            <h1 className="weaver-page-title">
+              Access Denied
+            </h1>
 
-          <p>
-            You do not have permission to manage
-            organization roles or member assignments.
-          </p>
+            <p className="weaver-page-description">
+              You do not have permission to manage
+              organization roles or member assignments.
+            </p>
 
-          <p style={{ opacity: 0.7 }}>
-            Contact an organization administrator
-            if you believe you should have access.
-          </p>
+            <p className="weaver-card-description">
+              Contact an organization administrator
+              if you believe you should have access.
+            </p>
 
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              style={buttonStyle}
-            >
-              Back to Organization
-            </button>
-          )}
-        </section>
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="weaver-btn"
+              >
+                Back to Organization
+              </button>
+            )}
+          </section>
+        </div>
       </main>
     );
   }
@@ -205,120 +187,88 @@ export default function RoleManagementPage({
   // ============================================
 
   return (
-    <main style={containerStyle}>
-      {/* ====================================
-          PAGE NAVIGATION
-      ==================================== */}
+    <main className="weaver-profiles">
+      <div className="weaver-container">
+        {/* ====================================
+            PAGE HEADER
+        ==================================== */}
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "16px",
-          flexWrap: "wrap",
-          marginBottom: "24px",
-        }}
-      >
-        <div>
-          <h1 style={{ marginBottom: "8px" }}>
-            Role Management
-          </h1>
+        <header className="weaver-page-header">
+          <div>
+            <h1 className="weaver-page-title">
+              Role Management
+            </h1>
 
-          <p style={{ opacity: 0.7 }}>
-            Configure organization roles,
-            permissions, hierarchy, and
-            member assignments.
+            <p className="weaver-page-description">
+              Configure organization roles,
+              permissions, hierarchy, and
+              member assignments.
+            </p>
+          </div>
+
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="weaver-btn"
+            >
+              Back to Organization
+            </button>
+          )}
+        </header>
+
+        {/* ====================================
+            CURRENT ACCESS
+        ==================================== */}
+
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Your Administrative Access
+          </h2>
+
+          <p className="weaver-card-description">
+            Signed in as{" "}
+            <strong>{activeUser.name}</strong>
           </p>
-        </div>
 
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            style={buttonStyle}
+          <div className="weaver-access-list">
+            <span className="weaver-access-badge">
+              Role Management:{" "}
+              {canManageRoles ? "Allowed" : "Restricted"}
+            </span>
+
+            <span className="weaver-access-badge">
+              Role Assignment:{" "}
+              {canAssignRoles ? "Allowed" : "Restricted"}
+            </span>
+          </div>
+        </section>
+
+        {/* ====================================
+            SESSION UPDATE MESSAGE
+        ==================================== */}
+
+        {successMessage && (
+          <p
+            role="status"
+            className="weaver-message weaver-message-success"
           >
-            Back to Organization
-          </button>
+            {successMessage}
+          </p>
         )}
+
+        {/* ====================================
+            ROLE MANAGER
+        ==================================== */}
+
+        <RoleManager
+          currentUser={activeUser}
+          members={members}
+          initialRoles={roles}
+          onRolesChange={handleRolesChange}
+          onMembersChange={handleMembersChange}
+        />
       </div>
-
-      {/* ====================================
-          CURRENT ACCESS
-      ==================================== */}
-
-      <section style={cardStyle}>
-        <h2 style={{ marginTop: 0 }}>
-          Your Administrative Access
-        </h2>
-
-        <p>
-          Signed in as{" "}
-          <strong>{activeUser.name}</strong>
-        </p>
-
-        <div
-          style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          <span
-            style={{
-              padding: "6px 12px",
-              borderRadius: "20px",
-              border: "1px solid #8885",
-              fontSize: "13px",
-            }}
-          >
-            Role Management:{" "}
-            {canManageRoles ? "Allowed" : "Restricted"}
-          </span>
-
-          <span
-            style={{
-              padding: "6px 12px",
-              borderRadius: "20px",
-              border: "1px solid #8885",
-              fontSize: "13px",
-            }}
-          >
-            Role Assignment:{" "}
-            {canAssignRoles ? "Allowed" : "Restricted"}
-          </span>
-        </div>
-      </section>
-
-      {/* ====================================
-          SESSION UPDATE MESSAGE
-      ==================================== */}
-
-      {successMessage && (
-        <p
-          role="status"
-          style={{
-            padding: "12px 16px",
-            border: "1px solid #22c55e",
-            borderRadius: "8px",
-            marginBottom: "20px",
-          }}
-        >
-          {successMessage}
-        </p>
-      )}
-
-      {/* ====================================
-          ROLE MANAGER
-      ==================================== */}
-
-      <RoleManager
-        currentUser={activeUser}
-        members={members}
-        initialRoles={roles}
-        onRolesChange={handleRolesChange}
-        onMembersChange={handleMembersChange}
-      />
     </main>
   );
 }

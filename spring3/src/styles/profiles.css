@@ -1,0 +1,999 @@
+/* ============================================================
+   WEAVER | USER PROFILES & ROLE MANAGEMENT
+   Shared component styles
+   ============================================================ */
+
+
+/* ============================================================
+   FOUNDATIONS
+   ============================================================ */
+
+
+/* Design Variables */
+:root {
+  --weaver-bg: #0f172a;
+  --weaver-surface: #1e293b;
+  --weaver-surface-hover: #273449;
+  --weaver-surface-light: #334155;
+
+  --weaver-border: #475569;
+  --weaver-border-soft: rgba(148, 163, 184, 0.2);
+
+  --weaver-text: #f1f5f9;
+  --weaver-text-secondary: #94a3b8;
+  --weaver-text-muted: #64748b;
+
+  --weaver-primary: #2563eb;
+  --weaver-primary-hover: #1d4ed8;
+
+  --weaver-success: #22c55e;
+  --weaver-warning: #f59e0b;
+  --weaver-danger: #ef4444;
+
+  --weaver-radius-sm: 6px;
+  --weaver-radius-md: 10px;
+  --weaver-radius-lg: 14px;
+  --weaver-radius-xl: 20px;
+
+  --weaver-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  --weaver-transition: 0.2s ease;
+}
+
+
+/* Main Layout */
+.weaver-profiles {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px;
+  color: var(--weaver-text);
+  box-sizing: border-box;
+}
+
+.weaver-profiles *,
+.weaver-profiles *::before,
+.weaver-profiles *::after {
+  box-sizing: border-box;
+}
+
+.weaver-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.weaver-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.weaver-page-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.weaver-page-description {
+  margin: 0;
+  color: var(--weaver-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* Cards And Sections */
+.weaver-card {
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-lg);
+  padding: 20px;
+  box-shadow: var(--weaver-shadow);
+}
+
+.weaver-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.weaver-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.weaver-card-description {
+  color: var(--weaver-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.weaver-section {
+  margin-bottom: 24px;
+}
+
+.weaver-section-title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+
+/* Buttons */
+.weaver-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 10px 16px;
+
+  border: 1px solid var(--weaver-border);
+  border-radius: var(--weaver-radius-md);
+
+  background: var(--weaver-surface);
+  color: var(--weaver-text);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition:
+    background var(--weaver-transition),
+    border-color var(--weaver-transition);
+}
+
+.weaver-btn:hover:not(:disabled) {
+  background: var(--weaver-surface-hover);
+}
+
+.weaver-btn-primary {
+  background: var(--weaver-primary);
+  border-color: var(--weaver-primary);
+  color: #ffffff;
+}
+
+.weaver-btn-primary:hover:not(:disabled) {
+  background: var(--weaver-primary-hover);
+}
+
+.weaver-btn-danger {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.weaver-btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.weaver-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.weaver-btn:focus-visible {
+  outline: 2px solid var(--weaver-primary);
+  outline-offset: 3px;
+}
+
+
+/* Form Elements */
+.weaver-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.weaver-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weaver-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weaver-input,
+.weaver-select,
+.weaver-textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+
+  background: var(--weaver-bg);
+  border: 1px solid var(--weaver-border);
+  border-radius: var(--weaver-radius-md);
+
+  color: var(--weaver-text);
+  font-family: inherit;
+  font-size: 14px;
+
+  transition: border-color var(--weaver-transition);
+}
+
+.weaver-input:focus,
+.weaver-select:focus,
+.weaver-textarea:focus {
+  outline: 2px solid var(--weaver-primary);
+  outline-offset: 1px;
+}
+
+.weaver-input::placeholder,
+.weaver-textarea::placeholder {
+  color: var(--weaver-text-muted);
+}
+
+.weaver-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.weaver-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--weaver-primary);
+  cursor: pointer;
+}
+
+.weaver-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.weaver-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+
+/* Messages */
+.weaver-message {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+
+  border: 1px solid var(--weaver-border);
+  border-radius: var(--weaver-radius-md);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.weaver-message-success {
+  border-color: rgba(34, 197, 94, 0.5);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.weaver-message-error {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.weaver-empty-state {
+  padding: 48px 24px;
+  text-align: center;
+
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-lg);
+}
+
+.weaver-empty-state h2 {
+  margin-bottom: 10px;
+}
+
+.weaver-empty-state p {
+  color: var(--weaver-text-secondary);
+}
+
+
+/* ============================================================
+   PROFILE COMPONENTS
+   ============================================================ */
+
+
+/* Profile Header */
+.weaver-profile-header {
+  position: relative;
+  overflow: hidden;
+
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-xl);
+}
+
+.weaver-profile-banner {
+  height: 190px;
+  background: linear-gradient(
+    135deg,
+    #1e3a8a,
+    #334155,
+    #0f172a
+  );
+
+  background-size: cover;
+  background-position: center;
+}
+
+.weaver-profile-header-content {
+  position: relative;
+  padding: 0 28px 28px;
+}
+
+.weaver-profile-avatar {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin-top: -60px;
+
+  border: 5px solid var(--weaver-surface);
+  border-radius: 50%;
+
+  background: var(--weaver-surface-light);
+  background-size: cover;
+  background-position: center;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: var(--weaver-text);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.weaver-profile-name {
+  margin: 16px 0 4px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.weaver-profile-username {
+  margin: 0 0 12px;
+  color: var(--weaver-text-secondary);
+  font-size: 14px;
+}
+
+.weaver-profile-position {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.weaver-profile-bio {
+  max-width: 750px;
+  margin-top: 16px;
+  color: var(--weaver-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+
+/* Profile Page Navigation */
+.weaver-profile-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.weaver-profile-navigation-label {
+  font-size: 13px;
+  color: var(--weaver-text-muted, #94a3b8);
+}
+
+
+/* Member Status */
+.weaver-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.weaver-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--weaver-text-muted);
+}
+
+.weaver-status-online .weaver-status-dot {
+  background: var(--weaver-success);
+}
+
+.weaver-status-away .weaver-status-dot {
+  background: var(--weaver-warning);
+}
+
+.weaver-status-busy .weaver-status-dot {
+  background: var(--weaver-danger);
+}
+
+.weaver-status-offline .weaver-status-dot {
+  background: var(--weaver-text-muted);
+}
+
+
+/* Profile Details */
+.weaver-profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.weaver-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weaver-detail-label {
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+}
+
+.weaver-detail-value {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.weaver-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weaver-skill {
+  padding: 6px 10px;
+  border-radius: var(--weaver-radius-sm);
+  background: var(--weaver-surface-light);
+  font-size: 12px;
+}
+
+
+/* Profile Tabs */
+.weaver-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+
+  border-bottom: 1px solid var(--weaver-border-soft);
+}
+
+.weaver-tab {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--weaver-radius-sm);
+
+  background: transparent;
+  color: var(--weaver-text-secondary);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.weaver-tab:hover {
+  background: var(--weaver-surface-hover);
+  color: var(--weaver-text);
+}
+
+.weaver-tab.active {
+  background: var(--weaver-primary);
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   ROLE COMPONENTS
+   ============================================================ */
+
+
+/* Role Badges */
+.weaver-role-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weaver-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 6px 11px;
+
+  border: 1px solid var(--weaver-border);
+  border-radius: 999px;
+
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--weaver-text);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.weaver-role-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--weaver-text-muted);
+}
+
+.weaver-role-description {
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+}
+
+
+/* Profile Role Badge Sizes */
+.weaver-role-badge-small {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.weaver-role-badge-small .weaver-role-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.weaver-role-badge-medium {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.weaver-role-badge-medium .weaver-role-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.weaver-role-badge-large {
+  padding: 7px 15px;
+  font-size: 15px;
+}
+
+.weaver-role-badge-large .weaver-role-dot {
+  width: 10px;
+  height: 10px;
+}
+
+
+/* Role Management */
+.weaver-role-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.weaver-role-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  padding: 18px;
+
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-lg);
+}
+
+.weaver-role-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weaver-role-color {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.weaver-role-name {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.weaver-role-meta {
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+}
+
+.weaver-role-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weaver-role-hierarchy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+/* Role Management Access */
+.weaver-access-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.weaver-access-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--weaver-border, #8885);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* Permission Management */
+.weaver-permission-category {
+  margin-bottom: 22px;
+}
+
+.weaver-permission-title {
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.weaver-permission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weaver-permission-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 14px;
+
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-md);
+
+  cursor: pointer;
+}
+
+.weaver-permission-item:hover {
+  background: var(--weaver-surface-hover);
+}
+
+.weaver-permission-item:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.weaver-permission-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.weaver-permission-description {
+  margin-top: 5px;
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* Role Editor Permission Grid */
+.weaver-permission-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+
+/* ============================================================
+   MEMBER DIRECTORY
+   ============================================================ */
+
+
+/* Member Directory */
+.weaver-directory-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.weaver-directory-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.weaver-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weaver-member-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 20px;
+
+  background: var(--weaver-surface);
+  border: 1px solid var(--weaver-border-soft);
+  border-radius: var(--weaver-radius-lg);
+
+  transition:
+    background var(--weaver-transition),
+    transform var(--weaver-transition);
+}
+
+.weaver-member-card:hover {
+  background: var(--weaver-surface-hover);
+  transform: translateY(-2px);
+}
+
+.weaver-member-avatar {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: var(--weaver-surface-light);
+
+  background-size: cover;
+  background-position: center;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.weaver-member-name {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.weaver-member-username {
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+}
+
+.weaver-member-position {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.weaver-member-department {
+  color: var(--weaver-text-secondary);
+  font-size: 12px;
+}
+
+.weaver-directory-list .weaver-member-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+
+/* Member Directory Enhancements */
+.weaver-member-avatar-wrapper {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.weaver-member-status-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--weaver-surface);
+  border-radius: 50%;
+}
+
+.weaver-member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.weaver-member-info .weaver-member-username {
+  margin: 0 0 10px;
+}
+
+.weaver-member-info .weaver-member-position {
+  margin: 0 0 6px;
+}
+
+.weaver-member-info .weaver-member-department {
+  margin: 0 0 12px;
+}
+
+.weaver-member-view-button {
+  align-self: flex-start;
+}
+
+.weaver-directory-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.weaver-directory-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weaver-directory-list .weaver-member-view-button {
+  align-self: center;
+}
+
+
+/* ============================================================
+   RESPONSIVE DESIGN
+   ============================================================ */
+@media (max-width: 768px) {
+  .weaver-profiles {
+    padding: 16px;
+  }
+
+  .weaver-page-title {
+    font-size: 24px;
+  }
+
+  .weaver-profile-banner {
+    height: 140px;
+  }
+
+  .weaver-profile-header-content {
+    padding: 0 18px 22px;
+  }
+
+  .weaver-profile-avatar {
+    width: 100px;
+    height: 100px;
+    margin-top: -50px;
+    font-size: 28px;
+  }
+
+  .weaver-profile-name {
+    font-size: 22px;
+  }
+
+  .weaver-form-grid,
+  .weaver-profile-details {
+    grid-template-columns: 1fr;
+  }
+
+  .weaver-directory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weaver-directory-list .weaver-member-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .weaver-directory-list .weaver-member-view-button {
+    align-self: flex-start;
+  }
+
+  .weaver-role-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .weaver-role-actions {
+    width: 100%;
+  }
+
+  .weaver-role-actions .weaver-btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .weaver-profiles {
+    padding: 12px;
+  }
+
+  .weaver-card {
+    padding: 16px;
+  }
+
+  .weaver-page-title {
+    font-size: 22px;
+  }
+
+  .weaver-profile-banner {
+    height: 120px;
+  }
+
+  .weaver-form-actions {
+    flex-direction: column;
+  }
+
+  .weaver-form-actions .weaver-btn {
+    width: 100%;
+  }
+
+  .weaver-profile-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .weaver-tabs {
+    gap: 4px;
+  }
+
+  .weaver-tab {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .weaver-profiles *,
+  .weaver-profiles *::before,
+  .weaver-profiles *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.weaver-profiles :focus-visible {
+  outline: 2px solid var(--weaver-primary);
+  outline-offset: 3px;
+}

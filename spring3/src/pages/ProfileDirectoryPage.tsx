@@ -1,6 +1,5 @@
 
 import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
 
 import {
   defaultProfiles,
@@ -20,6 +19,8 @@ import ProfileRoles, {
   getProfileRoles,
 } from "../components/profile/ProfileRoles";
 
+import "../styles/profiles.css";
+
 // ============================================
 // COMPONENT PROPERTIES
 // ============================================
@@ -31,6 +32,7 @@ type ProfileDirectoryPageProps = {
 };
 
 type StatusFilter = "all" | UserStatus;
+type ViewMode = "grid" | "list";
 
 // ============================================
 // MAIN COMPONENT
@@ -42,15 +44,14 @@ export default function ProfileDirectoryPage({
   onViewProfile,
 }: ProfileDirectoryPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [departmentFilter, setDepartmentFilter] =
-    useState("all");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
   const [teamFilter, setTeamFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
+
   const [statusFilter, setStatusFilter] =
     useState<StatusFilter>("all");
 
-  const [viewMode, setViewMode] =
-    useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   // ============================================
   // FILTER OPTIONS
@@ -59,7 +60,9 @@ export default function ProfileDirectoryPage({
   const departments = useMemo(
     () =>
       [...new Set(profiles.map((p) => p.department))]
-        .filter(Boolean)
+        .filter((department): department is string =>
+          Boolean(department)
+        )
         .sort(),
     [profiles]
   );
@@ -121,53 +124,6 @@ export default function ProfileDirectoryPage({
   }
 
   // ============================================
-  // STYLES
-  // ============================================
-
-  const containerStyle: CSSProperties = {
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "24px",
-    color: "inherit",
-  };
-
-  const cardStyle: CSSProperties = {
-    border: "1px solid #8885",
-    borderRadius: "12px",
-    padding: "20px",
-    backgroundColor: "transparent",
-  };
-
-  const inputStyle: CSSProperties = {
-    width: "100%",
-    padding: "11px 12px",
-    borderRadius: "8px",
-    border: "1px solid #8886",
-    backgroundColor: "transparent",
-    color: "inherit",
-    boxSizing: "border-box",
-    fontSize: "14px",
-  };
-
-  const buttonStyle: CSSProperties = {
-    padding: "10px 14px",
-    borderRadius: "8px",
-    border: "1px solid #8885",
-    backgroundColor: "transparent",
-    color: "inherit",
-    cursor: "pointer",
-    fontSize: "13px",
-    fontWeight: 600,
-  };
-
-  const labelStyle: CSSProperties = {
-    display: "block",
-    fontSize: "12px",
-    fontWeight: 600,
-    marginBottom: "7px",
-  };
-
-  // ============================================
   // MEMBER CARD
   // ============================================
 
@@ -178,113 +134,55 @@ export default function ProfileDirectoryPage({
     );
 
     const initials = getProfileInitials(profile);
-
     const status = profile.status ?? "offline";
-
     const statusColor = getProfileStatusColor(status);
-
-    const isList = viewMode === "list";
 
     return (
       <article
         key={profile.id}
-        style={{
-          ...cardStyle,
-          display: "flex",
-          flexDirection: isList ? "row" : "column",
-          alignItems: isList ? "center" : "stretch",
-          gap: "16px",
-          minWidth: 0,
-        }}
+        className="weaver-member-card"
       >
-        {/* Member Avatar */}
-        <div
-          style={{
-            position: "relative",
-            width: isList ? "65px" : "85px",
-            height: isList ? "65px" : "85px",
-            flexShrink: 0,
-          }}
-        >
+        {/* MEMBER AVATAR */}
+
+        <div className="weaver-member-avatar-wrapper">
           <div
+            className="weaver-member-avatar"
             style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "50%",
-              backgroundColor: "#334155",
               backgroundImage: profile.avatarUrl
                 ? `url("${profile.avatarUrl}")`
                 : undefined,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: isList ? "20px" : "26px",
-              fontWeight: 700,
-              color: "#ffffff",
             }}
           >
             {!profile.avatarUrl && initials}
           </div>
 
           <span
+            className="weaver-member-status-dot"
+            role="img"
+            aria-label={`Status: ${status}`}
             title={status}
             style={{
-              position: "absolute",
-              bottom: "4px",
-              right: "4px",
-              width: "13px",
-              height: "13px",
-              borderRadius: "50%",
               backgroundColor: statusColor,
-              border: "2px solid #1e293b",
             }}
           />
         </div>
 
-        {/* Member Information */}
-        <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-          }}
-        >
-          <h2
-            style={{
-              fontSize: "18px",
-              margin: "0 0 4px",
-            }}
-          >
+        {/* MEMBER INFORMATION */}
+
+        <div className="weaver-member-info">
+          <h2 className="weaver-member-name">
             {profile.name}
           </h2>
 
-          <p
-            style={{
-              fontSize: "13px",
-              opacity: 0.65,
-              margin: "0 0 10px",
-            }}
-          >
+          <p className="weaver-member-username">
             @{profile.username}
           </p>
 
-          <p
-            style={{
-              fontSize: "14px",
-              margin: "0 0 6px",
-            }}
-          >
+          <p className="weaver-member-position">
             {profile.position || "Member"}
           </p>
 
-          <p
-            style={{
-              fontSize: "12px",
-              opacity: 0.7,
-              margin: "0 0 12px",
-            }}
-          >
+          <p className="weaver-member-department">
             {profile.department || "No department"}
 
             {profile.teamId
@@ -300,17 +198,13 @@ export default function ProfileDirectoryPage({
           />
         </div>
 
-        {/* View Profile */}
+        {/* VIEW PROFILE */}
+
         {onViewProfile && (
           <button
             type="button"
+            className="weaver-btn weaver-member-view-button"
             onClick={() => onViewProfile(profile)}
-            style={{
-              ...buttonStyle,
-              alignSelf: isList
-                ? "center"
-                : "flex-start",
-            }}
           >
             View Profile
           </button>
@@ -324,312 +218,278 @@ export default function ProfileDirectoryPage({
   // ============================================
 
   return (
-    <main style={containerStyle}>
-      {/* ====================================
-          PAGE HEADER
-      ==================================== */}
+    <main className="weaver-profiles">
+      <div className="weaver-container">
+        {/* PAGE HEADER */}
 
-      <header style={{ marginBottom: "24px" }}>
-        <h1 style={{ marginBottom: "8px" }}>
-          Member Directory
-        </h1>
-
-        <p style={{ opacity: 0.7 }}>
-          Find organization members, explore
-          professional profiles, and view
-          organizational roles.
-        </p>
-      </header>
-
-      {/* ====================================
-          SEARCH AND FILTERS
-      ==================================== */}
-
-      <section
-        style={{
-          ...cardStyle,
-          marginBottom: "24px",
-        }}
-      >
-        <h2 style={{ marginTop: 0 }}>
-          Search Members
-        </h2>
-
-        <label
-          htmlFor="directory-search"
-          style={labelStyle}
-        >
-          Search by name, username, position,
-          department, or skill
-        </label>
-
-        <input
-          id="directory-search"
-          type="search"
-          value={searchQuery}
-          onChange={(event) =>
-            setSearchQuery(event.target.value)
-          }
-          placeholder="Search organization members..."
-          style={inputStyle}
-        />
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: "16px",
-            marginTop: "20px",
-          }}
-        >
-          {/* Department */}
+        <header className="weaver-page-header">
           <div>
+            <h1 className="weaver-page-title">
+              Member Directory
+            </h1>
+
+            <p className="weaver-page-description">
+              Find organization members, explore
+              professional profiles, and view
+              organizational roles.
+            </p>
+          </div>
+        </header>
+
+        {/* ====================================
+            SEARCH AND FILTERS
+        ==================================== */}
+
+        <section className="weaver-card weaver-section">
+          <h2 className="weaver-section-title">
+            Search Members
+          </h2>
+
+          <div className="weaver-form-group">
             <label
-              htmlFor="directory-department"
-              style={labelStyle}
+              htmlFor="directory-search"
+              className="weaver-label"
             >
-              Department
+              Search by name, username, position,
+              department, or skill
             </label>
 
-            <select
-              id="directory-department"
-              value={departmentFilter}
+            <input
+              id="directory-search"
+              type="search"
+              value={searchQuery}
               onChange={(event) =>
-                setDepartmentFilter(event.target.value)
+                setSearchQuery(event.target.value)
               }
-              style={inputStyle}
-            >
-              <option value="all">
-                All Departments
-              </option>
-
-              {departments.map((department) => (
-                <option
-                  key={department}
-                  value={department}
-                >
-                  {department}
-                </option>
-              ))}
-            </select>
+              placeholder="Search organization members..."
+              className="weaver-input"
+            />
           </div>
 
-          {/* Team */}
-          <div>
-            <label
-              htmlFor="directory-team"
-              style={labelStyle}
-            >
-              Team
-            </label>
+          {/* FILTER OPTIONS */}
 
-            <select
-              id="directory-team"
-              value={teamFilter}
-              onChange={(event) =>
-                setTeamFilter(event.target.value)
-              }
-              style={inputStyle}
-            >
-              <option value="all">
-                All Teams
-              </option>
-
-              {teams.map((team) => (
-                <option key={team} value={team}>
-                  {team}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Role */}
-          <div>
-            <label
-              htmlFor="directory-role"
-              style={labelStyle}
-            >
-              Role
-            </label>
-
-            <select
-              id="directory-role"
-              value={roleFilter}
-              onChange={(event) =>
-                setRoleFilter(event.target.value)
-              }
-              style={inputStyle}
-            >
-              <option value="all">
-                All Roles
-              </option>
-
-              {availableRoles.map((role) => (
-                <option
-                  key={role.id}
-                  value={role.id}
-                >
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Status */}
-          <div>
-            <label
-              htmlFor="directory-status"
-              style={labelStyle}
-            >
-              Status
-            </label>
-
-            <select
-              id="directory-status"
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as StatusFilter
-                )
-              }
-              style={inputStyle}
-            >
-              <option value="all">
-                All Statuses
-              </option>
-
-              <option value="online">Online</option>
-              <option value="away">Away</option>
-              <option value="busy">Busy</option>
-              <option value="offline">Offline</option>
-            </select>
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginTop: "16px",
-          }}
-        >
-          <button
-            type="button"
-            onClick={resetFilters}
-            style={buttonStyle}
+          <div
+            className="weaver-directory-filters"
+            style={{ marginTop: "20px" }}
           >
-            Clear Filters
-          </button>
-        </div>
-      </section>
+            {/* DEPARTMENT */}
 
-      {/* ====================================
-          DIRECTORY TOOLBAR
-      ==================================== */}
+            <div className="weaver-form-group">
+              <label
+                htmlFor="directory-department"
+                className="weaver-label"
+              >
+                Department
+              </label>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: "12px",
-          flexWrap: "wrap",
-          marginBottom: "20px",
-        }}
-      >
-        <p style={{ margin: 0 }}>
-          <strong>{filteredProfiles.length}</strong>{" "}
-          of {profiles.length} members
-        </p>
+              <select
+                id="directory-department"
+                value={departmentFilter}
+                onChange={(event) =>
+                  setDepartmentFilter(event.target.value)
+                }
+                className="weaver-select"
+              >
+                <option value="all">
+                  All Departments
+                </option>
 
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode("grid")}
-            aria-pressed={viewMode === "grid"}
-            style={{
-              ...buttonStyle,
-              backgroundColor:
-                viewMode === "grid"
-                  ? "#2563eb"
-                  : "transparent",
-              color:
-                viewMode === "grid"
-                  ? "#ffffff"
-                  : "inherit",
-            }}
-          >
-            Grid
-          </button>
+                {departments.map((department) => (
+                  <option
+                    key={department}
+                    value={department}
+                  >
+                    {department}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setViewMode("list")}
-            aria-pressed={viewMode === "list"}
-            style={{
-              ...buttonStyle,
-              backgroundColor:
-                viewMode === "list"
-                  ? "#2563eb"
-                  : "transparent",
-              color:
-                viewMode === "list"
-                  ? "#ffffff"
-                  : "inherit",
-            }}
-          >
-            List
-          </button>
-        </div>
-      </div>
+            {/* TEAM */}
 
-      {/* ====================================
-          MEMBER DIRECTORY
-      ==================================== */}
+            <div className="weaver-form-group">
+              <label
+                htmlFor="directory-team"
+                className="weaver-label"
+              >
+                Team
+              </label>
 
-      {filteredProfiles.length > 0 ? (
-        <section
-          aria-label="Organization members"
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              viewMode === "grid"
-                ? "repeat(auto-fill, minmax(min(100%, 280px), 1fr))"
-                : "1fr",
-            gap: "16px",
-          }}
-        >
-          {filteredProfiles.map(renderMember)}
+              <select
+                id="directory-team"
+                value={teamFilter}
+                onChange={(event) =>
+                  setTeamFilter(event.target.value)
+                }
+                className="weaver-select"
+              >
+                <option value="all">
+                  All Teams
+                </option>
+
+                {teams.map((team) => (
+                  <option
+                    key={team}
+                    value={team}
+                  >
+                    {team}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* ROLE */}
+
+            <div className="weaver-form-group">
+              <label
+                htmlFor="directory-role"
+                className="weaver-label"
+              >
+                Role
+              </label>
+
+              <select
+                id="directory-role"
+                value={roleFilter}
+                onChange={(event) =>
+                  setRoleFilter(event.target.value)
+                }
+                className="weaver-select"
+              >
+                <option value="all">
+                  All Roles
+                </option>
+
+                {availableRoles.map((role) => (
+                  <option
+                    key={role.id}
+                    value={role.id}
+                  >
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* STATUS */}
+
+            <div className="weaver-form-group">
+              <label
+                htmlFor="directory-status"
+                className="weaver-label"
+              >
+                Status
+              </label>
+
+              <select
+                id="directory-status"
+                value={statusFilter}
+                onChange={(event) =>
+                  setStatusFilter(
+                    event.target.value as StatusFilter
+                  )
+                }
+                className="weaver-select"
+              >
+                <option value="all">
+                  All Statuses
+                </option>
+
+                <option value="online">Online</option>
+                <option value="away">Away</option>
+                <option value="busy">Busy</option>
+                <option value="offline">Offline</option>
+              </select>
+            </div>
+          </div>
+
+          {/* CLEAR FILTERS */}
+
+          <div className="weaver-form-actions">
+            <button
+              type="button"
+              className="weaver-btn"
+              onClick={resetFilters}
+            >
+              Clear Filters
+            </button>
+          </div>
         </section>
-      ) : (
-        <section
-          style={{
-            ...cardStyle,
-            textAlign: "center",
-            padding: "40px",
-          }}
-        >
-          <h2>No Members Found</h2>
 
-          <p style={{ opacity: 0.7 }}>
-            Try changing your search or filters.
+        {/* ====================================
+            DIRECTORY TOOLBAR
+        ==================================== */}
+
+        <div className="weaver-directory-toolbar">
+          <p className="weaver-card-description">
+            <strong>{filteredProfiles.length}</strong>{" "}
+            of {profiles.length} members
           </p>
 
-          <button
-            type="button"
-            onClick={resetFilters}
-            style={buttonStyle}
+          <div className="weaver-directory-view-actions">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-pressed={viewMode === "grid"}
+              className={`weaver-btn ${
+                viewMode === "grid"
+                  ? "weaver-btn-primary"
+                  : ""
+              }`}
+            >
+              Grid
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
+              className={`weaver-btn ${
+                viewMode === "list"
+                  ? "weaver-btn-primary"
+                  : ""
+              }`}
+            >
+              List
+            </button>
+          </div>
+        </div>
+
+        {/* ====================================
+            MEMBER DIRECTORY
+        ==================================== */}
+
+        {filteredProfiles.length > 0 ? (
+          <section
+            aria-label="Organization members"
+            className={
+              viewMode === "grid"
+                ? "weaver-directory-grid"
+                : "weaver-directory-list"
+            }
           >
-            Clear Filters
-          </button>
-        </section>
-      )}
+            {filteredProfiles.map(renderMember)}
+          </section>
+        ) : (
+          <section className="weaver-empty-state">
+            <h2 className="weaver-section-title">
+              No Members Found
+            </h2>
+
+            <p>
+              Try changing your search or filters.
+            </p>
+
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="weaver-btn"
+            >
+              Clear Filters
+            </button>
+          </section>
+        )}
+      </div>
     </main>
   );
 }
