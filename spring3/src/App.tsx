@@ -45,8 +45,8 @@ function App() {
         <Route path="/meetings/new" element={<NewMeetingPage />} />
         <Route path="/meetings/all" element={<MeetingsIndexPage />} />
         <Route path="/meetings/attendance" element={<AttendanceHistoryPage />} />
-        <Route path="/meetings/:id" element={<MeetingRoomPage />} />
-        <Route path="/meetings/:id/restyle" element={<MeetingRoomRestylePage />} />
+        <Route path="/meetings/:id" element={<MeetingRoomRestylePage />} />
+        <Route path="/meetings/:id/classic" element={<MeetingRoomPage />} />
         <Route path="/demo-meeting/:id" element={<MeetingRoomDemoPage />} />
         <Route path="/discussions" element={<DiscussionsPage />} />
         <Route path="/discussions/:id" element={<DiscussionDetailPage />} />
