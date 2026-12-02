@@ -5,26 +5,18 @@ import { openWorkspace } from '../data/live'
 import {
   DEFAULT_DATE,
   DEFAULT_TIME,
-  DEFAULT_ZONE,
   TIMEZONE_OPTIONS,
   defaultAgenda,
   getMeeting,
   type AgendaItem,
 } from '../data/meetings'
 import { useSession } from '../data/session'
+import { normalizeZone, zonedTimeToMillis } from '../data/timezones'
 import { weaverPost } from '../data/weaver'
 import { emptyWorkspace, normalizeWorkspaceId, useWorkspaces, workspaceById } from '../data/workspaces'
 
-const ZONE_OFFSET: Record<string, string> = {
-  'EST (US & Canada)': '-05:00',
-  'EDT (US & Canada)': '-04:00',
-  'CST (US & Canada)': '-06:00',
-  'PST (US & Canada)': '-08:00',
-}
-
 function startMillis(date: string, time: string, zone: string) {
-  const offset = ZONE_OFFSET[zone] ?? '-05:00'
-  const parsed = Date.parse(`${date}T${time}:00${offset}`)
+  const parsed = zonedTimeToMillis(date, time, zone)
   return Number.isNaN(parsed) ? Date.now() : parsed
 }
 
@@ -42,7 +34,7 @@ function NewMeetingPage() {
   const [name, setName] = useState(existing?.name ?? '')
   const [date, setDate] = useState(existing?.date || DEFAULT_DATE)
   const [startTime, setStartTime] = useState(existing?.startTime || DEFAULT_TIME)
-  const [timezone, setTimezone] = useState(existing?.timezone || DEFAULT_ZONE)
+  const [timezone, setTimezone] = useState(normalizeZone(existing?.timezone))
   const [description, setDescription] = useState(existing?.description ?? '')
   const [agenda, setAgenda] = useState<AgendaItem[]>(existing?.agenda ?? defaultAgenda())
   const [dragIndex, setDragIndex] = useState<number | null>(null)
@@ -57,7 +49,7 @@ function NewMeetingPage() {
     setName(row.name)
     setDate(row.date || DEFAULT_DATE)
     setStartTime(row.startTime || DEFAULT_TIME)
-    setTimezone(row.timezone || DEFAULT_ZONE)
+    setTimezone(normalizeZone(row.timezone))
     setDescription(row.description)
     setAgenda(row.agenda)
   }, [params])

@@ -29,6 +29,7 @@ import {
   type Participant,
 } from '../data/meetings'
 import { emptyWorkspace, normalizeWorkspaceId, useWorkspaces, workspaceById } from '../data/workspaces'
+import { normalizeZone } from '../data/timezones'
 import './MeetingRoomRestylePage.css'
 
 type Tool = 'agenda' | 'setup' | 'participants' | 'overview'
@@ -818,7 +819,7 @@ function SetupPanel({ meeting, flash }: { meeting: Meeting; flash: (message: str
         </label>
         <label className="field">
           <span>Timezone</span>
-          <select value={draft.timezone} onChange={(event) => patch('timezone', event.target.value)}>
+          <select value={normalizeZone(draft.timezone)} onChange={(event) => patch('timezone', event.target.value)}>
             {TIMEZONE_OPTIONS.map((zone) => (
               <option key={zone}>{zone}</option>
             ))}
@@ -844,7 +845,7 @@ function SetupPanel({ meeting, flash }: { meeting: Meeting; flash: (message: str
         </label>
         <label className="field">
           <span>Reminder timezone</span>
-          <select value={draft.reminderTimezone} onChange={(event) => patch('reminderTimezone', event.target.value)}>
+          <select value={normalizeZone(draft.reminderTimezone)} onChange={(event) => patch('reminderTimezone', event.target.value)}>
             {TIMEZONE_OPTIONS.map((zone) => (
               <option key={zone}>{zone}</option>
             ))}

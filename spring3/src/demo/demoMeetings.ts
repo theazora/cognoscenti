@@ -3,6 +3,7 @@
 // The ids start with "m", which the repo's save code treats as local-only, so nothing
 // here is ever sent to the real server.
 import { replaceMeetings, type AgendaItem, type Meeting, type Participant } from '../data/meetings'
+import { DEFAULT_ZONE_NAME } from '../data/timezones'
 
 const WORKSPACE = 'demo-site/demo-workspace'
 
@@ -19,12 +20,12 @@ function person(id: string, name: string, attended: Participant['attended'] = 'n
 function baseMeeting(): Omit<Meeting, 'id' | 'name' | 'date' | 'status' | 'agenda' | 'participants' | 'minutes'> {
   return {
     startTime: '19:00',
-    timezone: 'EST (US & Canada)',
+    timezone: DEFAULT_ZONE_NAME,
     description: '',
     zoomLink: '',
     reminderDate: '',
     reminderTime: '',
-    reminderTimezone: 'EST (US & Canada)',
+    reminderTimezone: DEFAULT_ZONE_NAME,
     exportMode: 'Standard',
     facilitator: '',
     notetaker: '',

@@ -1,3 +1,4 @@
+import { DEFAULT_ZONE_NAME, ZONE_NAMES } from './timezones'
 import { useSyncExternalStore } from 'react'
 import { normalizeWorkspaceId, workspaceById, type WorkspaceId } from './workspaces'
 import { weaverFetch, weaverPost } from './weaver'
@@ -77,11 +78,11 @@ export type AttendancePerson = {
 
 export const DEFAULT_DATE = '2026-10-09'
 export const DEFAULT_TIME = '19:00'
-export const DEFAULT_ZONE = 'EST (US & Canada)'
+export const DEFAULT_ZONE = DEFAULT_ZONE_NAME
 export const DEMO_TODAY = '2026-10-08'
 export const ZOOM_DEMO = 'https://zoom.us/j/meeting-id'
 
-const TIMEZONES = ['EST (US & Canada)', 'EDT (US & Canada)', 'CST (US & Canada)', 'PST (US & Canada)']
+const TIMEZONES = ZONE_NAMES
 const EXPORT_MODES = ['Standard', 'Compact', 'Do not export']
 
 const listeners = new Set<() => void>()
