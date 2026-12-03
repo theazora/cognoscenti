@@ -558,6 +558,12 @@ export function statusLabel(status: MeetingStatus): string {
   if (status === 'completed') {
     return 'Completed'
   }
+  if (status === 'planned') {
+    return 'Planned'
+  }
+  if (status === 'scheduled') {
+    return 'Scheduled'
+  }
   return 'Planning'
 }
 
