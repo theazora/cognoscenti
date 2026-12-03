@@ -77,6 +77,10 @@ function DiscussionsPage() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
+  // Track successful publication and highlight the newly created discussion
+  const [publishSuccess, setPublishSuccess] = useState(false)
+  const [newDiscussionId, setNewDiscussionId] = useState<string | null>(null)
+
   // Support direct links that open the new discussion composer (?new=1)
   useEffect(() => {
     if (params.get('new') === '1') {
@@ -144,76 +148,69 @@ function DiscussionsPage() {
     }
   }, [composerOpen])
 
-  // Prevent background scrolling while the mobile modal is open
-  useEffect(() => {
-    if (!composerOpen) return
+// Manage composer focus and trap keyboard navigation in the desktop modal
+useEffect(() => {
+  if (!composerOpen) return
 
-    const mediaQuery = window.matchMedia('(max-width: 767px)')
-    if (!mediaQuery.matches) return
+  const composer = composerRef.current
+  const previousFocus = document.activeElement as HTMLElement | null
+  const mobile = window.matchMedia('(max-width: 767px)')
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+  subjectRef.current?.focus()
 
-    return () => {
-      document.body.style.overflow = previousOverflow
+  function updateDialogSemantics() {
+    if (mobile.matches) {
+      composer?.removeAttribute('role')
+      composer?.removeAttribute('aria-modal')
+    } else {
+      composer?.setAttribute('role', 'dialog')
+      composer?.setAttribute('aria-modal', 'true')
     }
-  }, [composerOpen])
+  }
 
-  // Move focus into the mobile modal and restore it when closed
-  useEffect(() => {
-    if (!composerOpen) return
-    if (!window.matchMedia('(max-width: 767px)').matches) return
+  updateDialogSemantics()
+  mobile.addEventListener('change', updateDialogSemantics)
 
-    const previousFocus = document.activeElement as HTMLElement | null
+  function handleTab(event: KeyboardEvent) {
+    // Mobile uses an inline form, so normal tab navigation is allowed.
+    if (mobile.matches || event.key !== 'Tab' || !composer) return
 
-    subjectRef.current?.focus()
+    const focusable = Array.from(
+      composer.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]'
+      )
+    ).filter((element) => element.getClientRects().length > 0)
 
-    return () => {
-      if (previousFocus?.isConnected) {
-        previousFocus.focus()
-      } else {
-        newButtonRef.current?.focus()
-      }
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+
+    if (!first || !last) return
+
+    if (!composer.contains(document.activeElement)) {
+      event.preventDefault()
+      first.focus()
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
     }
-  }, [composerOpen])
+  }
 
-  // Keep Tab navigation inside the mobile discussion modal
-  useEffect(() => {
-    if (!composerOpen) return
-    if (!window.matchMedia('(max-width: 767px)').matches) return
+  document.addEventListener('keydown', handleTab)
 
-    function handleTab(event: KeyboardEvent) {
-      if (event.key !== 'Tab') return
+  return () => {
+    document.removeEventListener('keydown', handleTab)
+    mobile.removeEventListener('change', updateDialogSemantics)
 
-      const composer = composerRef.current
-      if (!composer) return
-
-      const focusable = Array.from(
-        composer.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]'
-        )
-      ).filter((element) => element.getClientRects().length > 0)
-
-      if (!focusable.length) return
-
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-
-      if (event.shiftKey && (document.activeElement === first || !composer.contains(document.activeElement))) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && (document.activeElement === last || !composer.contains(document.activeElement))) {
-        event.preventDefault()
-        first.focus()
-      }
+    if (previousFocus?.isConnected) {
+      previousFocus.focus()
+    } else {
+      newButtonRef.current?.focus()
     }
-
-    document.addEventListener('keydown', handleTab)
-
-    return () => {
-      document.removeEventListener('keydown', handleTab)
-    }
-  }, [composerOpen])
+  }
+}, [composerOpen])
 
   // Insert lightweight markup around the textarea selection, then restore focus
   function applyMarkup(before: string, after: string) {
@@ -241,10 +238,13 @@ function DiscussionsPage() {
       setFormError('Open a workspace before posting a discussion.')
       return
     }
-    setSaving(true)
+        setSaving(true)
     setFormError('')
+    setPublishSuccess(false)
+    setNewDiscussionId(null)
+
     try {
-      await postDiscussion(
+      const saved = await postDiscussion(
         workspace,
         {
           subject: subject.trim(),
@@ -254,9 +254,22 @@ function DiscussionsPage() {
         },
         you,
       )
+
       closeComposer()
+
+      // Show feedback only after successful publication
+      if (intent !== 'draft') {
+        setPublishSuccess(true)
+        setNewDiscussionId(saved.id ?? null)
+        setFilter('all')
+        setQuery('')
+      }
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Could not post the discussion.')
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Could not post the discussion.'
+      )
     } finally {
       setSaving(false)
     }
@@ -288,7 +301,6 @@ function DiscussionsPage() {
 
         {/* Mobile: new discussion action beside the heading */}
         <button
-        ref={newButtonRef}
           type="button"
           className="button-solid discussion-mobile-new"
           onClick={() => setComposerOpen(true)}
@@ -302,15 +314,27 @@ function DiscussionsPage() {
         </p>
       </header>
 
+      {/* Confirm successful publication */}
+      {publishSuccess && (
+        <div className="discussion-success" role="status">
+          <span className="discussion-success-icon" aria-hidden="true">
+            ✓
+          </span>
+          <div>
+            <strong>Discussion published</strong>
+            <p>Your discussion has been successfully published.</p>
+          </div>
+        </div>
+      )}
+
       {/* Show the editable composer or the compact new-discussion starter */}
       {composerOpen ? (
-        <form 
+        <form
           ref={composerRef}
           className="discussion-composer"
-          role="dialog"
-          aria-modal={true}
-          aria-label="New discussion" 
-          onSubmit={onSubmit}>
+          aria-label="New discussion"
+          onSubmit={onSubmit}
+        >
         <div className="discussion-composer-head">
           {/* Desktop modal header */}
           <div className="discussion-composer-author">
@@ -403,7 +427,6 @@ function DiscussionsPage() {
             <label className="discussion-notify">
               <input
                 type="checkbox"
-                role="switch"
                 checked={notify}
                 onChange={(event) => setNotify(event.target.checked)}
               />
@@ -412,7 +435,6 @@ function DiscussionsPage() {
 
               <span>Notify workspace members when published</span>
 
-              <span className="discussion-switch" aria-hidden="true" />
             </label>
             <div className="discussion-composer-actions">
               <button className="button-light docs-secondary discussion-cancel" type="button" onClick={closeComposer} disabled={saving}>
@@ -421,8 +443,7 @@ function DiscussionsPage() {
               <button className="button-light docs-secondary" type="submit" value="draft" disabled={saving}>
                 Save as draft
               </button>
-              <button className="button-solid docs-primary" type="submit" value="publish" disabled={saving}>
-                {saving ? 'Saving…' : 'Publish discussion'}
+              <button className="button-solid docs-primary" type="submit" value="publish" disabled={saving}>{saving ? 'Saving…' : 'Publish'}
               </button>
             </div>
           </div>
@@ -436,9 +457,15 @@ function DiscussionsPage() {
           <button type="button" className="discussion-starter-input" onClick={() => setComposerOpen(true)}>
             Start a new discussion…
           </button>
-          <button className="button-solid docs-primary" type="button" onClick={() => setComposerOpen(true)}>
-            <img src="/plus0.svg" alt="" width={14} height={14} />
-            New discussion
+          <button
+            ref={newButtonRef}
+            className="button-solid docs-primary discussion-starter-add"
+            type="button"
+            aria-label="New discussion"
+            onClick={() => setComposerOpen(true)}
+          >
+            <img src="/plus0.svg" alt="" width={18} height={18} />
+            <span>New discussion</span>
           </button>
         </div>
       )}
@@ -526,7 +553,11 @@ function DiscussionsPage() {
       <div className="discussion-mobile-list">
         {visible.length ? (
           visible.map((row) => (
-            <DiscussionCard key={row.id} row={row} />
+            <DiscussionCard
+              key={row.id}
+              row={row}
+              isNew={row.id === newDiscussionId}
+            />
           ))
         ) : (
           <p className="docs-empty">
@@ -538,16 +569,27 @@ function DiscussionsPage() {
   )
 }
 
-// Mobile discussion card based on the UX team's mid-fi design
-function DiscussionCard ({ row }: { row: Discussion}) {
-  return (
-    <article className="discussion-card">
+// Responsive discussion card displaying status, summary, author, and replies
+function DiscussionCard({
+    row,
+    isNew,
+  }: {
+    row: Discussion
+    isNew: boolean
+  }) {
+    return (
+    <article className={`discussion-card${isNew ? ' is-new' : ''}`}>
       {/* Stautus, last activity, and actions */}
       <div className="discussion-card-head">
         <span className={`discussion-status is-${row.status}`}>
           <span className="discussion-status-dot" aria-hidden="true" />
           {row.status === 'open' ? 'Open' : 'Draft'}
         </span>
+
+        {/* Identify the newly published discussion */}
+        {isNew && (
+          <span className="discussion-new-badge">NEW</span>
+        )}
 
         <span className="discussion-card-activity">
           {row.lastActivity}
@@ -569,7 +611,7 @@ function DiscussionCard ({ row }: { row: Discussion}) {
           {row.title}
         </Link>
         </h2>
-        <p>{row.summary}</p>
+        {row.summary?.trim() && <p>{row.summary}</p>}
       </div>
 
       {/* Author and reply count */}

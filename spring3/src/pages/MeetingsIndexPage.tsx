@@ -164,6 +164,71 @@ function MeetingsIndexPage() {
               </tbody>
             </table>
           </div>
+          {/* Mobile meeting records use stacked cards instead of a wide table. */}
+          <div className="meeting-records-mobile">
+            {records.map((row) => (
+              <article className="meeting-record-card" key={row.id}>
+                <div className="meeting-record-header">
+                  <Link
+                    className="meeting-record-title"
+                    to={`/meetings/${row.id}`}
+                  >
+                    {row.name}
+                  </Link>
+
+                  <Menu
+                    className="gear-btn"
+                    ariaLabel={`${row.name} settings`}
+                    label="⚙"
+                  >
+                    <Link to={`/meetings/${row.id}?reports=1`} role="menuitem">
+                      View Reports
+                    </Link>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => cloneMeeting(row.id)}
+                    >
+                      Clone Meeting
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => deleteMeeting(row.id)}
+                    >
+                      Delete
+                    </button>
+                  </Menu>
+                </div>
+
+                <p className="meeting-record-description">
+                  {row.description}
+                </p>
+
+                <div className="meeting-record-details">
+                  <span>
+                    {row.date
+                      ? `${formatDateLong(row.date)} ${formatTime(row.startTime)}`
+                      : 'Date not set'}
+                  </span>
+
+                  <span>{plannedMinutes(row)} min</span>
+                </div>
+
+                <div className="meeting-record-footer">
+                  <span className={`status-pill status-${row.status}`}>
+                    {statusLabel(row.status)}
+                  </span>
+
+                  <Link to={`/meetings/${row.id}`}>
+                    Open meeting
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       </div>
     </section>
