@@ -126,7 +126,11 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
           {circleLinks.map((item) => (
             <NavRow
               key={item.label}
-              item={item}
+              item={
+                item.to === '/meetings' && workspace.id
+                  ? { ...item, to: `/meetings?workspace=${encodeURIComponent(workspace.id)}`, end: true }
+                  : item
+              }
               onClick={closeMenu}
             />
           ))}
