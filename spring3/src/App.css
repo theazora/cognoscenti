@@ -2308,8 +2308,8 @@ a.header-search-toggle {
     color: var(--text-h);
     border-left: 3px solid var(--accent-2);
     border-radius: 12px;
-    padding: 14px 12px;
-    gap: 12px;
+    padding: 12px;
+    gap: 8px;
   }
 
   .next-meeting .eyebrow {
@@ -2324,7 +2324,7 @@ a.header-search-toggle {
   }
 
   .next-meeting .meeting-summary {
-    gap: 12px;
+    gap: 10px;
   }
 
   .next-meeting .date-tile {
@@ -2337,7 +2337,7 @@ a.header-search-toggle {
 
   .next-meeting h2 {
     color: var(--text-h);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.3;
     letter-spacing: -0.3px;
     text-decoration: underline;
@@ -2381,7 +2381,7 @@ a.header-search-toggle {
   .next-meeting .meeting-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
   }
 
   .next-meeting .meeting-actions a {
@@ -2429,9 +2429,9 @@ a.header-search-toggle {
 
   .membership-access .chip {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 10px;
     border: 1px solid var(--accent-2);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--surface);
     color: var(--text-h);
     font-size: 12px;
@@ -6391,22 +6391,23 @@ a.person-avatar.overflow {
 
   .workspace-task-list {
     list-style: none;
-    margin: 16px 0;
+    margin: 12px 0;
     padding: 0;
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
 
   .workspace-task-row {
-    padding: 12px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
+    border-left: 3px solid var(--brand-blue);
     border-radius: 8px;
   }
 
   .workspace-task-details {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
   }
 
@@ -6441,16 +6442,16 @@ a.person-avatar.overflow {
   .recent-updates .card-heading h2 > img,
   .hierarchy .card-heading h2 > img {
     box-sizing: content-box;
-    width: 18px;
-    height: 18px;
-    padding: 8px;
+    width: 16px;
+    height: 16px;
+    padding: 6px;
     background: var(--accent-soft);
     border-radius: 8px;
     flex-shrink: 0;
     filter: none;
   }
 
-  /* Match the mobile wireframe card surfaces. */
+  /* Consistent mobile workspace card surfaces and spacing. */
   .workspace-tasks,
   .people-card,
   .recent-updates,
@@ -6458,14 +6459,14 @@ a.person-avatar.overflow {
     background: var(--surface);
     border: 1px solid var(--accent-2);
     border-radius: 12px;
+    padding: 12px;
   }
 
-  /* Current member identity and workspace role. */
   .people-card .people-you {
     background: var(--accent-soft);
     border-radius: 8px;
-    padding: 12px;
-    gap: 10px;
+    padding: 10px;
+    gap: 8px;
   }
 
   .people-card .people-you-text {
@@ -6548,7 +6549,7 @@ a.person-avatar.overflow {
     /* Mobile Recent Updates filters. */
   .recent-updates .update-tabs {
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     flex-wrap: wrap;
   }
 
@@ -6570,17 +6571,17 @@ a.person-avatar.overflow {
   /* Arrange update titles and metadata across two rows. */
   .recent-updates .update-row {
     display: grid;
-    grid-template-columns: 36px auto minmax(0, 1fr) 16px;
+    grid-template-columns: 32px auto minmax(0, 1fr) 16px;
     grid-template-rows: auto auto;
     gap: 4px 8px;
-    padding: 10px 0;
+    padding: 8px 0;
   }
 
   .recent-updates .icon-tile {
     grid-column: 1;
     grid-row: 1 / 3;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
     background: var(--accent-soft);
   }
@@ -6660,13 +6661,13 @@ a.person-avatar.overflow {
 
     /* Simplify the workspace hierarchy for mobile screens. */
   .hierarchy .hierarchy-tree {
-    gap: 6px;
+    gap: 4px;
   }
 
   .hierarchy .hierarchy-row {
     align-items: center;
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     border-radius: 8px;
   }
 
@@ -6720,20 +6721,21 @@ a.person-avatar.overflow {
   .workspace-introduction .workspace-details {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     margin-top: 0;
   }
 
   .workspace-introduction .watch-description {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.4;
     color: var(--text-muted);
+    margin: 0;
   }
 
   .workspace-introduction .workspace-details .description {
     display: block;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
     color: var(--text);
     margin: 0;

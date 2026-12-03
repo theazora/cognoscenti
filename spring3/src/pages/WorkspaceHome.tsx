@@ -200,25 +200,28 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
               onClick={() => setWatching((isWatching) => !isWatching)}
             >
               <img src="/eye0.svg" alt="" width={15} height={15} />
-              {watching ? 'Watching' : 'Watch'}
+              {watching ? 'Following' : 'Follow'}
             </button>
             <Link className="chip" to="/settings">
               <SlidersIcon />
-              Workspace settings
+              Settings
             </Link>
           </div>
         </div>
 
         <div className="workspace-details">
           <p className="watch-description">
-            Watch to get notified about new meetings, discussions
+            Follow to get notified about new meetings, discussions
             and documents in this workspace.
           </p>
 
-          {workspace.description && (
-            <p className="description">{workspace.description}</p>
+          {/* Display the workspace aim when provided by Weaver. */}
+          {workspace.description?.trim() && (
+            <p className="description">
+              <strong>Aim: </strong>
+              {workspace.description}
+            </p>
           )}
-
         </div>
       </section>
 
@@ -467,7 +470,7 @@ function WorkspaceHome({ workspaceId }: WorkspaceHomeProps) {
                     {watching ? (
                       <span className="people-watching">
                         <span className="watching-dot" aria-hidden="true" />
-                        Watching
+                        Following
                       </span>
                     ) : null}
                   </div>
