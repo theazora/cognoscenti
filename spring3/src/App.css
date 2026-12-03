@@ -4067,11 +4067,27 @@ html:is([data-theme='weaver-midnight'], [data-theme='weaver-depth'], [data-theme
 }
 
 @media (max-width: 1023px) {
-  .meetings-index-grid,
   .room-layout,
   .field-row,
   .role-cards {
     grid-template-columns: 1fr;
+  }
+
+  /* Allow meeting panels to shrink without expanding the viewport. */
+  .meetings-index-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .meetings-index-grid > .panel {
+    min-width: 0;
+  }
+
+  /* Contain horizontal scrolling within the meeting records table. */
+  .meetings-index-grid .table-scroll {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }
 
