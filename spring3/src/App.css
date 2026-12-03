@@ -6762,3 +6762,99 @@ a.person-avatar.overflow {
     display: none;
   }
 }
+
+/* Meeting records: preserve the desktop table by default. */
+.meeting-records-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Replace the wide table with stacked cards on mobile. */
+  .meetings-index-grid .table-scroll {
+    display: none;
+  }
+
+  .meeting-records-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .meeting-record-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .meeting-record-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .meeting-record-title {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .meeting-record-header .gear-btn {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .meeting-record-description {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .meeting-record-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .meeting-record-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .meeting-record-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-blue);
+  }
+  
+}
+
+/* Improve meeting settings icon visibility across screen sizes. */
+.meetings-index-grid .gear-btn {
+  font-size: 28px;
+  min-width: 44px;
+  min-height: 44px;
+}
