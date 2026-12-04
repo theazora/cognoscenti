@@ -216,19 +216,17 @@ export function refreshSession() {
 
 export function startSession() {
   if (import.meta.env.VITE_SANDBOX === '1') {
-    if (!startup) {
-      startup = (async () => {
-        const { SANDBOX_USER, sandboxSessionWorkspaces, seedSandboxStores } = await import('./sandbox')
-        seedSandboxStores()
-        publish({
-          status: 'signed-in',
-          user: SANDBOX_USER,
-          workspaces: sandboxSessionWorkspaces(),
-          providerUrl: '',
-          error: '',
-        })
-      })()
-    }
+    startup = (async () => {
+      const { SANDBOX_USER, sandboxSessionWorkspaces, seedSandboxStores } = await import('./sandbox')
+      seedSandboxStores()
+      publish({
+        status: 'signed-in',
+        user: SANDBOX_USER,
+        workspaces: sandboxSessionWorkspaces(),
+        providerUrl: '',
+        error: '',
+      })
+    })()
     return startup
   }
   if (!startup) {
@@ -270,4 +268,8 @@ export function initialsFor(name: string) {
     return parts[0].slice(0, 2).toUpperCase()
   }
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
+if (import.meta.env.VITE_SANDBOX === '1') {
+  void startSession()
 }

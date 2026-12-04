@@ -16,6 +16,7 @@ export type ActivityRow = {
   meta: string
   group: 'this' | 'related'
   tag?: string
+  priority?: 'high' | 'medium' | 'low'
 }
 
 export type UpdateKind = 'meeting' | 'discussion' | 'slides' | 'image' | 'doc'

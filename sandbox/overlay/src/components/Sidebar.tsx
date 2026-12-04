@@ -1,56 +1,10 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { documentsPath } from '../data/documents'
-import { directoryPath } from '../data/profiles'
-import { initialsFor, loginRedirect, useSession } from '../data/session'
+import { useDiscussions } from '../data/discussions'
+import { useNotices } from '../data/notices'
+import { loginRedirect, useSession } from '../data/session'
 import { switcherTree, useWorkspaces, workspaceFromLocation, type SwitcherEntry } from '../data/workspaces'
-import Menu from './Menu'
-import { applyTheme, experimentalThemes, mainThemes, readTheme, type ThemeId } from '../theme'
-
-const createItems = [
-  {
-    to: '/sites',
-    label: 'Site',
-    detail: 'Request a site, then grant it',
-    icon: '/users1.svg',
-  },
-  {
-    to: '/workspaces',
-    label: 'Workspace',
-    detail: 'Create a workspace inside a site',
-    icon: '/house0.svg',
-  },
-  {
-    to: '/meetings/new',
-    label: 'Meeting',
-    detail: 'Schedule with agenda & Zoom link',
-    icon: '/calendar0.svg',
-  },
-  {
-    to: '/discussions?new=1',
-    label: 'Discussion',
-    detail: 'Start a topic for the group',
-    icon: '/msg0.svg',
-  },
-  {
-    to: '/documents',
-    label: 'Document',
-    detail: 'Upload or link a file',
-    icon: '/file0.svg',
-  },
-  {
-    to: '/action-items',
-    label: 'Action item',
-    detail: 'Assign a task with a due date',
-    icon: '/check0.svg',
-  },
-  {
-    to: '/notes',
-    label: 'Note',
-    detail: 'Private or shared notes',
-    icon: '/pen0.svg',
-  },
-]
 
 type SidebarProps = {
   menuOpen: boolean
@@ -70,14 +24,13 @@ type NavItem = {
 
 const circleLinks: NavItem[] = [
   { to: '/meetings', label: 'Meetings', icon: '/slides0.svg' },
-  { to: '/tasks', label: 'To-do Tasks', icon: '/square-check0.svg' },
+  { to: '/meetings/all', label: 'Calendar', icon: '/calendar0.svg' },
+  { to: '/tasks', label: 'Tasks', icon: '/square-check0.svg' },
   { to: '/discussions', label: 'Discussions', icon: '/msg0.svg' },
 ]
 
 const organizationLinks: NavItem[] = [
   { to: '/notifications', label: 'Notifications', icon: '/bell0.svg' },
-  { to: directoryPath(), label: 'Profiles', icon: '/users1.svg', end: true },
-  { to: '/sites', label: 'Sites', icon: '/users0.svg' },
   { to: '/emails', label: 'Emails', icon: '/mail0.svg' },
   { to: '/documents', label: 'Documents', icon: '/file0.svg' },
 ]
@@ -92,14 +45,14 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
   useWorkspaces()
   const workspace = workspaceFromLocation(location.pathname, location.search)
   const user = session.status === 'signed-in' ? session.user : null
+  const discussionCount = useDiscussions().filter(
+    (row) => !workspace.id || row.workspaceId === workspace.id,
+  ).length
+  const notices = useNotices()
+  const noticeCount = notices.fromPeople.length + notices.workspace.length
+  const taskCount = workspace.actionItems.length
   const tree = switcherTree(workspace)
   const [switcherOpen, setSwitcherOpen] = useState(false)
-  const [appearanceOpen, setAppearanceOpen] = useState(false)
-  const [theme, setTheme] = useState<ThemeId>(() => readTheme())
-
-  function chooseTheme(next: ThemeId) {
-    setTheme(applyTheme(next))
-  }
 
   function onSwitcherClick() {
     if (collapsed) {
@@ -116,7 +69,7 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
         {user ? (
           <Link className="sidebar-user" to={`/profile/${user.key}`}>
             <strong>{user.name}</strong>
-            <span>{initialsFor(user.name)}</span>
+            <span>Steward</span>
           </Link>
         ) : (
           <div className="signed-out">
@@ -142,48 +95,10 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
       </div>
 
       <div className="primary-navigation">
-        <Menu
-          className="create-button"
-          menuClassName="create-menu"
-          ariaLabel="Create"
-          label={
-            <>
-              <img src="/plus0.svg" alt="" width={14} height={14} />
-              <span>Create</span>
-              <img className="create-chevron" src="/chevron-down0.svg" alt="" width={14} height={14} />
-            </>
-          }
-        >
-          <p className="create-menu-heading">Create in {workspace.name}</p>
-          {createItems.map((item) => (
-            <Link
-              key={item.label}
-              className="create-option"
-              to={
-                item.label === 'Meeting'
-                  ? `/meetings/new?workspace=${workspace.id}`
-                  : item.label === 'Document'
-                    ? documentsPath(workspace.id, 'file')
-                    : item.to
-              }
-              role="menuitem"
-              onClick={closeMenu}
-            >
-              <span className="icon-tile">
-                <img src={item.icon} alt="" width={18} height={18} />
-              </span>
-              <span className="create-option-text">
-                <strong>{item.label}</strong>
-                <span>{item.detail}</span>
-              </span>
-            </Link>
-          ))}
-        </Menu>
-
-        <nav aria-label="My Weaver" onClick={closeMenu}>
-          <p className="section-label">My Weaver</p>
+        <nav aria-label="Dashboard" onClick={closeMenu}>
+          <p className="section-label">Dashboard</p>
           <NavRow
-            item={{ to: workspace.path, label: 'Home', icon: '/house0.svg', end: true }}
+            item={{ to: workspace.path, label: 'Workspace Home', icon: '/house0.svg', end: true }}
           />
 
           <div className={`workspace-switcher-block${switcherOpen ? ' is-open' : ''}`}>
@@ -213,15 +128,24 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
                 {tree.teams.map((entry) => (
                   <SwitcherRow key={entry.code} entry={entry} onClick={closeMenu} />
                 ))}
-                <Link className="manage-workspaces" to="/workspaces" onClick={closeMenu}>
-                  Manage Workspaces
+                <Link className="manage-workspaces" to="/workspaces/all" onClick={closeMenu}>
+                  My Workspaces
                 </Link>
               </div>
             ) : null}
           </div>
 
           {circleLinks.map((item) => (
-            <NavRow key={item.label} item={item} />
+            <NavRow
+              key={item.label}
+              item={
+                item.label === 'Tasks'
+                  ? { ...item, count: taskCount }
+                  : item.label === 'Discussions'
+                    ? { ...item, count: discussionCount }
+                    : item
+              }
+            />
           ))}
         </nav>
 
@@ -234,62 +158,17 @@ function Sidebar({ menuOpen, collapsed, closeMenu, onToggleCollapsed }: SidebarP
           {organizationLinks.map((item) => (
             <NavRow
               key={item.label}
-              item={item.label === 'Documents' ? { ...item, to: documentsPath(workspace.id) } : item}
+              item={
+                item.label === 'Documents'
+                  ? { ...item, to: documentsPath(workspace.id) }
+                  : item.label === 'Notifications'
+                    ? { ...item, count: noticeCount }
+                    : item
+              }
             />
           ))}
         </nav>
-    <div className="mobile-theme-selector">
-      <button
-        type="button"
-        className="appearance-toggle"
-        aria-expanded={appearanceOpen}
-        aria-controls="appearance-options"
-        onClick={() => setAppearanceOpen((open) => !open)}
-      >
-        <span>Appearance</span>
-        <span aria-hidden="true">{appearanceOpen ? '⌃' : '⌄'}</span>
-      </button>
-
-      {appearanceOpen && (
-        <div
-          id="appearance-options"
-          className="mobile-theme-options"
-          role="group"
-          aria-label="Choose theme"
-        >
-          {mainThemes.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={theme === option.id}
-              onClick={() => chooseTheme(option.id)}
-            >
-              <span
-                className={`theme-swatch is-${option.id}`}
-                aria-hidden="true"
-              />
-              {option.label}
-            </button>
-          ))}
-          <p className="theme-group">Experimental</p>
-          {experimentalThemes.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={theme === option.id}
-              onClick={() => chooseTheme(option.id)}
-            >
-              <span
-                className={`theme-swatch is-${option.id}`}
-                aria-hidden="true"
-              />
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
+      </div>
       <Link className="ask-weaver" to="/ask" onClick={closeMenu} aria-label="Ask Weaver">
         <img className="ask-weaver-label" src="/ask-weaver.svg" alt="Ask Weaver" width={135} height={40} />
         <img className="ask-weaver-mark" src="/weaver-mark-scribe.svg" alt="" width={40} height={40} />

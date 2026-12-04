@@ -316,6 +316,7 @@ function MeetingRoomPage() {
         <aside className="room-rail">
           <section className="rail-card" aria-labelledby="tools-title">
             <h2 id="tools-title">Meeting tools</h2>
+            <p className="rail-label">Room</p>
             {(['setup', 'participants', 'overview'] as Tool[]).map((item) => (
               <button
                 key={item}
@@ -326,6 +327,7 @@ function MeetingRoomPage() {
                 {item[0].toUpperCase() + item.slice(1)}
               </button>
             ))}
+            <p className="rail-label">Capture</p>
             <button className={`rail-btn${reportsOpen ? ' current' : ''}`} type="button" onClick={() => openReports()}>
               Reports
             </button>
@@ -342,6 +344,16 @@ function MeetingRoomPage() {
               {scribe.recording ? `Stop · ${recordClock(scribe.recordStarted, scribe.recordNow)}` : 'Record'}
             </button>
           </section>
+
+          {selected ? (
+            <AgendaClock
+              item={selected}
+              now={now}
+              disabled={timersOff}
+              onStart={() => startAgendaItem(current.id, selected.id)}
+              onStop={() => stopAgendaItem(current.id, selected.id)}
+            />
+          ) : null}
 
           <section className="rail-card" aria-labelledby="agenda-rail-title">
             <h2 id="agenda-rail-title">Agenda</h2>
@@ -1168,6 +1180,63 @@ function ReportsOverlay({
         )}
       </aside>
     </div>
+  )
+}
+
+function AgendaClock({
+  item,
+  now,
+  disabled,
+  onStart,
+  onStop,
+}: {
+  item: AgendaItem
+  now: number
+  disabled: boolean
+  onStart: () => void
+  onStop: () => void
+}) {
+  const planned = Math.max(item.minutes, 1)
+  const elapsed = liveActual(item, now)
+  const ratio = Math.max(0, Math.min(1, elapsed / planned))
+  const overtime = item.minutes > 0 && elapsed > item.minutes
+  const remain = item.minutes - elapsed
+  const seconds = Math.round(Math.abs(remain) * 60)
+  const clock = `${remain < 0 ? '+' : ''}${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+  const radius = 28
+  const circumference = 2 * Math.PI * radius
+
+  return (
+    <section className={`rail-card agenda-clock${item.timerRunning ? ' is-running' : ''}${overtime ? ' is-over' : ''}`} aria-label="Agenda timer">
+      <div className="agenda-clock-face" aria-hidden="true">
+        <svg viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r={radius} />
+          <circle
+            cx="36"
+            cy="36"
+            r={radius}
+            style={{ strokeDasharray: circumference, strokeDashoffset: circumference * (1 - ratio) }}
+          />
+        </svg>
+        <strong>{item.timerRunning || item.actualMinutes != null ? clock : `${item.minutes}:00`}</strong>
+      </div>
+      <div>
+        <p>{item.timerRunning ? 'Time left' : 'Planned'}</p>
+        <h2>{item.title}</h2>
+        <span>
+          {item.minutes} min planned · {displayActualShort(item, now)} actual
+        </span>
+      </div>
+      {disabled ? null : item.timerRunning ? (
+        <button className="button-solid" type="button" onClick={onStop}>
+          Stop
+        </button>
+      ) : (
+        <button className="button-solid" type="button" onClick={onStart}>
+          Start
+        </button>
+      )}
+    </section>
   )
 }
 

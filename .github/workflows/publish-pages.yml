@@ -41,7 +41,12 @@ jobs:
           cp pages/sandbox/overlay/src/data/workspaces.ts ui/spring3/src/data/workspaces.ts
           cp pages/sandbox/overlay/src/components/WorkspaceLayout.tsx ui/spring3/src/components/WorkspaceLayout.tsx
           cp pages/sandbox/overlay/src/components/Sidebar.tsx ui/spring3/src/components/Sidebar.tsx
+          cp pages/sandbox/overlay/src/components/Header.tsx ui/spring3/src/components/Header.tsx
+          cp pages/sandbox/overlay/src/components/Footer.tsx ui/spring3/src/components/Footer.tsx
           cp pages/sandbox/overlay/src/pages/WorkspaceListPage.tsx ui/spring3/src/pages/WorkspaceListPage.tsx
+          cp pages/sandbox/overlay/src/pages/WorkspaceHome.tsx ui/spring3/src/pages/WorkspaceHome.tsx
+          cp pages/sandbox/overlay/src/pages/NewMeetingPage.tsx ui/spring3/src/pages/NewMeetingPage.tsx
+          cp pages/sandbox/overlay/src/pages/AttendanceHistoryPage.tsx ui/spring3/src/pages/AttendanceHistoryPage.tsx
           cp pages/sandbox/overlay/src/pages/AskWeaverPage.tsx ui/spring3/src/pages/AskWeaverPage.tsx
           cp pages/sandbox/overlay/src/pages/MeetingRoomPage.tsx ui/spring3/src/pages/MeetingRoomPage.tsx
           cp pages/sandbox/overlay/src/App.tsx ui/spring3/src/App.tsx

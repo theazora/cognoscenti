@@ -13,6 +13,15 @@ import {
 } from './workspaces'
 import type { SessionUser, SessionWorkspace } from './session'
 
+function clockLabel(time: string) {
+  const [hourText, minuteText] = time.split(':')
+  const hour = Number(hourText)
+  const minute = minuteText ?? '00'
+  const suffix = hour >= 12 ? 'PM' : 'AM'
+  const hour12 = hour % 12 || 12
+  return `${hour12}:${minute} ${suffix}`
+}
+
 function initialsFor(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) {
@@ -39,30 +48,31 @@ const TEAMS: Team[] = [
   {
     pageKey: 'organization',
     circle: 'organization',
-    code: 'IDA',
-    name: 'IDA Class Workspace',
-    description: '',
+    code: 'DA',
+    name: 'Fall 2026 Integrated Digital Agency',
+    description: 'Main organization workspace',
     parent: true,
   },
   {
     pageKey: 'ux',
     circle: 'ux',
     code: 'UX',
-    name: 'UX Team',
-    description: '',
+    name: 'UX Primary Group',
+    description:
+      'A shared space for the UX team to plan meetings, share research and give feedback on the Circle Weaver redesign.',
   },
   {
     pageKey: 'dev',
     circle: 'dev',
     code: 'DT',
-    name: 'Dev Team',
+    name: 'Development Team',
     description: '',
   },
   {
     pageKey: 'branding',
     circle: 'branding',
-    code: 'BT',
-    name: 'Branding Team',
+    code: 'BM',
+    name: 'Branding, Marketing, and Motion Graphics',
     description: '',
   },
   {
@@ -75,19 +85,28 @@ const TEAMS: Team[] = [
   {
     pageKey: 'logistics',
     circle: 'logistics',
-    code: 'LT',
-    name: 'Logistics Team',
+    code: 'TW',
+    name: 'Test Workspace',
     description: '',
   },
 ]
 
 type SeedBundle = {
   team: Team
-  meeting: { id: string; name: string; date: string; startTime: string; description: string }
-  documents: { id: string; name: string; kind: WorkspaceDocument['kind']; owner: string; updatedAt: string }[]
-  discussions: { id: string; title: string; author: string; lastActivity: string }[]
+  meeting: { id: string; name: string; date: string; startTime: string; description: string; agenda?: string[] }
+  discussions: {
+    id: string
+    title: string
+    author: string
+    lastActivity: string
+    summary?: string
+    status?: 'open' | 'draft'
+    replies?: number
+  }[]
+  documents: { id: string; name: string; kind: WorkspaceDocument['kind']; owner: string; updatedAt: string; sizeLabel?: string; href?: string }[]
   actionTitle: string
   actionMeta: string
+  actions?: { title: string; meta: string; priority?: 'high' | 'medium' | 'low' }[]
 }
 
 const SEEDS: SeedBundle[] = [
@@ -105,33 +124,50 @@ const SEEDS: SeedBundle[] = [
       { id: 'org-plan', name: 'Quarterly plan', kind: 'slides', owner: 'Mira Finch', updatedAt: '2026-10-06T12:00' },
       { id: 'org-chart', name: 'Org chart', kind: 'image', owner: 'Jules Reed', updatedAt: '2026-10-02T12:00' },
     ],
-    discussions: [
-      { id: 'org-calendar', title: 'Shared organization calendar', author: 'Wren Maple', lastActivity: 'Oct 20' },
-    ],
+    discussions: [],
     actionTitle: 'Publish organization goals for fall',
     actionMeta: 'Due Oct 30',
   },
   {
     team: TEAMS[1],
     meeting: {
-      id: '5th-child-group',
-      name: '5th UX Team Meeting',
-      date: '2026-10-22',
-      startTime: '16:30',
-      description: 'Agenda: 5 items',
+      id: 'design-review',
+      name: 'Design review',
+      date: '2026-10-09',
+      startTime: '19:00',
+      description: 'Agenda: 6 items',
+      agenda: ['Welcome', 'Research share', 'Mid-fi wireframes', 'Discussion', 'Decision', 'Closing'],
     },
     documents: [
-      { id: 'ux-findings', name: 'Front page findings', kind: 'slides', owner: 'Pia North', updatedAt: '2026-10-12T12:00' },
-      { id: 'ux-journeys', name: 'User journey maps', kind: 'slides', owner: 'Robin Quill', updatedAt: '2026-10-11T12:00' },
-      { id: 'ux-persona', name: 'Placeholder persona', kind: 'image', owner: 'Mira Finch', updatedAt: '2026-10-10T12:00' },
-      { id: 'ux-wireframes', name: 'Wireframe notes', kind: 'doc', owner: 'Sage Hollow', updatedAt: '2026-10-09T12:00' },
+      { id: 'ux-wireframes', name: 'Mid-fi Wireframes – Peer Review', kind: 'pdf', owner: 'Users Name', updatedAt: '2026-10-09T19:30', sizeLabel: '2.4 MB' },
+      { id: 'ux-findings', name: 'Weaver UX Heuristic Front Page Findings', kind: 'slides', owner: 'Iryna W.', updatedAt: '2026-10-12T12:00', sizeLabel: '4.2 MB' },
+      { id: 'ux-findings-2', name: 'Weaver UX Heuristic Front Page Findings 2', kind: 'slides', owner: 'Iryna W.', updatedAt: '2026-10-12T12:00', sizeLabel: '3.8 MB' },
+      { id: 'ux-board', name: 'Journey Mapping Board', kind: 'link', owner: 'Chelsea D.', updatedAt: '2026-10-11T12:00', href: 'https://miro.com/app/board/ux-journey-mapping' },
+      { id: 'ux-journeys', name: 'User Journey Maps (Current & Future)', kind: 'pdf', owner: 'Chelsea D.', updatedAt: '2026-10-11T12:00', sizeLabel: '21 MB' },
+      { id: 'ux-notes', name: 'Research notes', kind: 'doc', owner: 'Thea B.', updatedAt: '2026-10-08T12:00', sizeLabel: '180 KB' },
+      { id: 'ux-persona', name: 'Placeholder Persona 5', kind: 'image', owner: 'Brice Jordan', updatedAt: '2026-10-10T12:00', sizeLabel: '1.1 MB' },
+      { id: 'ux-audit', name: 'Heuristic audit spreadsheet', kind: 'doc', owner: 'Jeanne T.', updatedAt: '2026-10-07T12:00', sizeLabel: '640 KB' },
+      { id: 'ux-flow', name: 'Admin flow', kind: 'slides', owner: 'Stacy Holloway', updatedAt: '2026-10-06T12:00', sizeLabel: '2.1 MB' },
+      { id: 'ux-style', name: 'Component sticker sheet', kind: 'pdf', owner: 'Users Name', updatedAt: '2026-10-04T12:00', sizeLabel: '8 MB' },
+      { id: 'ux-proto', name: 'Clickable prototype', kind: 'link', owner: 'Chelsea D.', updatedAt: '2026-10-03T12:00', href: 'https://www.figma.com/proto/weaver-admin' },
+      { id: 'ux-interview', name: 'Interview clips', kind: 'image', owner: 'Thea B.', updatedAt: '2026-09-28T12:00', sizeLabel: '14 MB' },
+      { id: 'ux-retro', name: 'Sprint retro slides', kind: 'slides', owner: 'Jeanne T.', updatedAt: '2026-09-22T12:00', sizeLabel: '3.2 MB' },
     ],
     discussions: [
-      { id: 'async-api', title: 'Proposal: switch to async API pattern', author: 'Pia North', lastActivity: 'Today' },
-      { id: 'agenda-template', title: 'Shared agenda template', author: 'Robin Quill', lastActivity: 'Oct 21' },
+      { id: 'team-input', title: 'Team member input', summary: "Collecting each member's availability and preferred tasks", author: 'Thea B.', lastActivity: '2h ago', status: 'open', replies: 8 },
+      { id: 'simple-rules', title: 'Simple Rules & Workflow', summary: 'Agreeing on how we name files and hand off work', author: 'Jeanne T.', lastActivity: 'Yesterday', status: 'open', replies: 5 },
+      { id: 'heuristic', title: 'Division of Heuristic Evaluation', summary: 'Who evaluates which pages of Weaver', author: 'Chelsea D.', lastActivity: '3 days ago', status: 'open', replies: 12 },
+      { id: 'stakeholder-q', title: 'Stakeholder Questions', summary: 'Questions to bring to the next stakeholder meeting', author: 'Brice Jordan', lastActivity: 'Sep 15', status: 'draft', replies: 0 },
+      { id: 'tuesday-notes', title: 'Tuesday Stakeholder Meeting Discussion Notes', summary: "Notes and follow-ups from Tuesday's meeting", author: 'Stacy Holloway', lastActivity: 'Sep 11', status: 'open', replies: 4 },
+      { id: 'dividing-ux', title: 'Dividing the UX Group', summary: 'Splitting into sub-teams for the semester', author: 'Users Name', lastActivity: 'Aug 28', status: 'open', replies: 9 },
     ],
-    actionTitle: 'Draft journey map for onboarding',
-    actionMeta: 'Due Oct 24',
+    actionTitle: 'Upload journey map to Documents',
+    actionMeta: 'Assigned to you · Due Nov 2',
+    actions: [
+      { title: 'Upload journey map to Documents', meta: 'Assigned to you · Due Nov 2', priority: 'medium' },
+      { title: 'Finalize mid-fi wireframes for review', meta: 'Assigned to Users Name · Due Oct 30', priority: 'high' },
+      { title: 'Tag discussion topics by sub-team', meta: 'Assigned to Iryna J. · Due Nov 6', priority: 'low' },
+    ],
   },
   {
     team: TEAMS[2],
@@ -146,9 +182,7 @@ const SEEDS: SeedBundle[] = [
       { id: 'dev-api', name: 'API checklist', kind: 'doc', owner: 'Wren Maple', updatedAt: '2026-10-14T12:00' },
       { id: 'dev-arch', name: 'Architecture sketch', kind: 'slides', owner: 'Remy Oak', updatedAt: '2026-10-09T12:00' },
     ],
-    discussions: [
-      { id: 'async-api-dev', title: 'Proposal: switch to async API pattern', author: 'Remy Oak', lastActivity: 'Oct 21' },
-    ],
+    discussions: [],
     actionTitle: 'Stabilize live transcript stream',
     actionMeta: 'Due Oct 29',
   },
@@ -165,7 +199,7 @@ const SEEDS: SeedBundle[] = [
       { id: 'brand-logo', name: 'Logo kit', kind: 'image', owner: 'Jules Reed', updatedAt: '2026-10-07T12:00' },
       { id: 'brand-tokens', name: 'Color tokens', kind: 'doc', owner: 'Ivy Wisp', updatedAt: '2026-10-05T12:00' },
     ],
-    discussions: [{ id: 'wordmark', title: 'Weaver Scribe wordmark', author: 'Ivy Wisp', lastActivity: 'Today' }],
+    discussions: [],
     actionTitle: 'Align sidebar icons with the kit',
     actionMeta: 'Due Nov 4',
   },
@@ -182,9 +216,7 @@ const SEEDS: SeedBundle[] = [
       { id: 'mkt-brief', name: 'Launch brief', kind: 'doc', owner: 'Casey Drift', updatedAt: '2026-10-13T12:00' },
       { id: 'mkt-copy', name: 'Site copy deck', kind: 'slides', owner: 'Dana Frost', updatedAt: '2026-10-04T12:00' },
     ],
-    discussions: [
-      { id: 'tone-guide', title: 'Tone of voice for Ask Weaver', author: 'Dana Frost', lastActivity: 'Oct 18' },
-    ],
+    discussions: [],
     actionTitle: 'Publish the fall launch brief',
     actionMeta: 'Due Nov 1',
   },
@@ -201,7 +233,7 @@ const SEEDS: SeedBundle[] = [
       { id: 'ops-venue', name: 'Venue checklist', kind: 'doc', owner: 'Morgan Moss', updatedAt: '2026-10-15T12:00' },
       { id: 'ops-supply', name: 'Supply inventory', kind: 'doc', owner: 'Niko Vale', updatedAt: '2026-10-03T12:00' },
     ],
-    discussions: [{ id: 'hybrid-setup', title: 'Hybrid meeting kit', author: 'Morgan Moss', lastActivity: 'Oct 16' }],
+    discussions: [],
     actionTitle: 'Book the Nov all-hands room',
     actionMeta: 'Due Oct 31',
   },
@@ -213,7 +245,7 @@ export const SANDBOX_USER: SessionUser = {
   uid: 'users-name',
   preferred: 'users.name@example.com',
   timeZone: 'America/New_York',
-  description: 'Steward for the class sandbox',
+  description: 'Steward',
   lastLogin: Date.now(),
 }
 
@@ -252,11 +284,16 @@ function asMeeting(seed: SeedBundle, workspaceId: string): Meeting {
     reminderTime: '',
     reminderTimezone: '',
     exportMode: '',
-    agenda: [
-      { id: 'a1', title: 'Welcome', minutes: 5, actualMinutes: null, timerRunning: false, timerStartedAt: null, presenter: 'Jane Doe', notes: '' },
-      { id: 'a2', title: 'Updates', minutes: 15, actualMinutes: null, timerRunning: false, timerStartedAt: null, presenter: 'Wren Maple', notes: '' },
-      { id: 'a3', title: 'Decisions', minutes: 20, actualMinutes: null, timerRunning: false, timerStartedAt: null, presenter: 'Pia North', notes: '' },
-    ],
+    agenda: (seed.meeting.agenda ?? ['Welcome', 'Updates', 'Decisions']).map((title, index) => ({
+      id: `a${index + 1}`,
+      title,
+      minutes: 10,
+      actualMinutes: null,
+      timerRunning: false,
+      timerStartedAt: null,
+      presenter: index === 0 ? 'Users Name' : '',
+      notes: '',
+    })),
     participants: participants(),
     facilitator: 'Jane Doe',
     notetaker: 'Wren Maple',
@@ -276,13 +313,14 @@ function asDocuments(seed: SeedBundle, workspaceId: string): WorkspaceDocument[]
     name: row.name,
     description: '',
     kind: row.kind,
-    extension: row.kind === 'slides' ? 'pptx' : row.kind === 'image' ? 'png' : 'docx',
-    sizeLabel: '24 KB',
+    extension:
+      row.kind === 'slides' ? 'pptx' : row.kind === 'image' ? 'png' : row.kind === 'pdf' ? 'pdf' : row.kind === 'link' ? 'url' : 'docx',
+    sizeLabel: row.sizeLabel ?? '24 KB',
     ownerName: row.owner,
     ownerInitials: initialsFor(row.owner),
     createdAt: row.updatedAt,
     updatedAt: row.updatedAt,
-    href: '',
+    href: row.href ?? '',
     notify: false,
   }))
 }
@@ -291,12 +329,12 @@ function asDiscussions(seed: SeedBundle, workspaceId: string): Discussion[] {
   return seed.discussions.map((row) => ({
     id: row.id,
     title: row.title,
-    summary: '',
-    body: '',
-    status: 'open' as const,
+    summary: row.summary ?? '',
+    body: row.summary ?? '',
+    status: row.status ?? 'open',
     authorName: row.author,
     authorInitials: initialsFor(row.author),
-    replies: 2,
+    replies: row.replies ?? 2,
     lastActivity: row.lastActivity,
     workspaceId,
   }))
@@ -354,6 +392,8 @@ function buildDemo(seed: SeedBundle): WorkspaceDemo {
   const meetingDate = new Date(`${seed.meeting.date}T${seed.meeting.startTime}`)
   const documents = asDocuments(seed, id)
   const discussions = asDiscussions(seed, id)
+  const actions: { title: string; meta: string; priority?: 'high' | 'medium' | 'low' }[] =
+    seed.actions ?? [{ title: seed.actionTitle, meta: seed.actionMeta }]
 
   return emptyWorkspace({
     id,
@@ -366,7 +406,7 @@ function buildDemo(seed: SeedBundle): WorkspaceDemo {
     members: people.length,
     stewards: people.filter((person) => person.role === 'steward').length,
     documentCount: documents.length,
-    openActions: 1,
+    openActions: actions.length,
     activityLabel: `This circle · ${team.name}`,
     people,
     documents: documents.map((row) => ({
@@ -384,7 +424,13 @@ function buildDemo(seed: SeedBundle): WorkspaceDemo {
         group: 'this',
       },
     ],
-    actionItems: [{ id: `${team.pageKey}-action`, title: seed.actionTitle, meta: seed.actionMeta, group: 'this' }],
+    actionItems: actions.map((action, index) => ({
+      id: `${team.pageKey}-action-${index}`,
+      title: action.title,
+      meta: action.meta,
+      group: 'this' as const,
+      priority: action.priority,
+    })),
     discussions: discussions.map((row) => ({
       id: row.id,
       title: row.title,
@@ -420,12 +466,17 @@ function buildDemo(seed: SeedBundle): WorkspaceDemo {
         icon: row.kind === 'image' ? '/image0.svg' : row.kind === 'slides' ? '/slides0.svg' : '/file2.svg',
       })),
     ],
-    myActionItems: [{ id: `${team.pageKey}-action`, title: seed.actionTitle, meta: seed.actionMeta, to: '/action-items' }],
+    myActionItems: actions.map((action, index) => ({
+      id: `${team.pageKey}-action-${index}`,
+      title: action.title,
+      meta: action.meta,
+      to: '/action-items',
+    })),
     nextMeeting: {
       title: seed.meeting.name,
-      when: `${meetingDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${seed.meeting.startTime} · ${seed.meeting.description}`,
-      month: meetingDate.toLocaleDateString('en-US', { month: 'short' }),
-      day: String(meetingDate.getDate()),
+      when: `${meetingDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · ${clockLabel(seed.meeting.startTime)} EST · ${seed.meeting.description}`,
+      month: meetingDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+      day: String(meetingDate.getDate()).padStart(2, '0'),
       to: `/meetings/${seed.meeting.id}`,
       zoomLabel: 'zoom.us/j/meeting-id',
       zoomCopy: 'https://zoom.us/j/meeting-id',
@@ -433,7 +484,7 @@ function buildDemo(seed: SeedBundle): WorkspaceDemo {
     breadcrumbs: team.parent
       ? [{ label: team.name }]
       : [
-          { label: 'IDA Class', path: workspacePath(SITE, 'organization') },
+          { label: 'Fall 2026 Integrated Digital Agency', path: workspacePath(SITE, 'organization') },
           { label: team.name },
         ],
     hierarchy: hierarchy(),
